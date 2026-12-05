@@ -217,6 +217,23 @@
     .js .reveal { opacity:1; }
     .progress { display:none; }
   }
+  /* ---- The download button at the bottom of its card, whatever is above it ---- */
+  .card .btn { margin-top:auto; }
+  .card .sha { margin-bottom:6px; }
+  a.btn.more { display:inline-flex; margin-top:2px; background:var(--accent-bg); border-color:transparent; font-weight:600; }
+  a.btn.more:hover { border-color:var(--accent); }
+
+  /* ---- All the games: their own view (#games), with a search ---- */
+  body.games-view main > :not(#games):not(footer):not(.to-top) { display:none; }
+  .back { color:var(--muted); text-decoration:none; font-size:14px; display:inline-block; margin:10px 0 6px; }
+  .back:hover { color:var(--text); }
+  .search { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin:16px 0 0; }
+  .search label { position:relative; flex:1; min-width:220px; }
+  .search svg { position:absolute; left:13px; top:50%; transform:translateY(-50%); color:var(--muted); pointer-events:none; }
+  .search input { width:100%; font:inherit; color:var(--text); background:var(--card); border:1px solid var(--border); border-radius:10px;
+                  padding:10px 14px 10px 38px; transition:border-color .2s, box-shadow .2s; }
+  .search input:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+
   /* ---- Phones ---- */
   .steps > li, .lib, main > section, .card { min-width:0; }
   .steps { grid-template-columns:minmax(0, 1fr); }
@@ -304,6 +321,23 @@
     <p class="muted" data-l="en">In the app: <b>Catalogue</b> installs and updates. Or download the file and use
        <b>Importer</b> (or <code>tessera preset import file.tesa</code>). The app checks the fingerprint given here, then the signature.</p>
     <div id="list" class="grid" aria-busy="true"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+  </section>
+
+  <section id="games" hidden>
+    <a class="back" href="#presets">← <span data-l="fr">Retour</span><span data-l="en">Back</span></a>
+    <h2><span data-l="fr">Tous les jeux</span><span data-l="en">All games</span>
+      <span class="pill ok"><span data-l="fr">signés par Tessera</span><span data-l="en">signed by Tessera</span></span></h2>
+    <p class="muted" data-l="fr">Chaque jeu a son preset officiel, et souvent sa librairie pour les mods.</p>
+    <p class="muted" data-l="en">Each game has its official preset, and often its library for mods.</p>
+    <div class="search">
+      <label>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="search" type="search" autocomplete="off" spellcheck="false">
+      </label>
+      <span id="all-count" class="meta" aria-live="polite"></span>
+    </div>
+    <div id="all-list" class="grid"></div>
+    <div id="all-none" class="empty" hidden></div>
   </section>
 
   <section id="creer">
@@ -509,15 +543,34 @@ fn start(m: &amp;'static Mod) -> Result&lt;(), String&gt; {
   const WORDS = {
     fr: { version: "version", library: "librairie", download: "Télécharger", none: "Aucun preset publié pour l'instant.",
           format: "index.json au format ", count: n => "· " + n + " preset(s) publié(s).", copy: "Copier", copied: "Copié ✓",
-          cannot: "Impossible", up: "Revenir en haut", title: "Tessera · le chargeur de mods pour vos jeux Windows" },
+          cannot: "Impossible", up: "Revenir en haut", search: "Chercher un jeu…", nothing: "Aucun jeu ne correspond.",
+          more: n => "Et " + n + " de plus : voir tous les jeux →", shown: (k, n) => k === n ? n + " jeu(x)" : k + " sur " + n, title: "Tessera · le chargeur de mods pour vos jeux Windows" },
     en: { version: "version", library: "library", download: "Download", none: "No preset published yet.",
           format: "index.json in format ", count: n => "· " + n + " preset(s) published.", copy: "Copy", copied: "Copied ✓",
-          cannot: "Could not copy", up: "Back to the top", title: "Tessera · the mod loader for your Windows games" },
+          cannot: "Could not copy", up: "Back to the top", search: "Search a game…", nothing: "No game matches.",
+          more: n => "And " + n + " more: see all games →", shown: (k, n) => k === n ? n + " game(s)" : k + " of " + n, title: "Tessera · the mod loader for your Windows games" },
   };
   const say = key => WORDS[document.documentElement.dataset.lang === "en" ? "en" : "fr"][key];
 
   let list = document.getElementById("list");
   let presets = null, failure = null;
+  const HOME = 4;  // games on the home page; the others are in the #games view
+  const search = document.getElementById("search");
+  // Case and accents do not matter: "pokemon" finds "Pokémon".
+  const fold = s => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  function renderAll() {
+    search.placeholder = say("search");
+    search.setAttribute("aria-label", say("search"));
+    const box = document.getElementById("all-list"), none = document.getElementById("all-none");
+    if (presets === null && failure === null) return;
+    const q = fold(search.value.trim());
+    const hits = failure !== null ? [] : presets.filter(p => !q || fold([p.name, p.id, p.library || ""].join(" ")).includes(q));
+    box.replaceChildren(...hits.map(card));
+    none.hidden = hits.length > 0;
+    none.textContent = failure !== null ? failure : presets.length ? say("nothing") : say("none");
+    document.getElementById("all-count").textContent = failure !== null ? "" : say("shown")(hits.length, presets.length);
+  }
+  search.addEventListener("input", renderAll);
   function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function card(p) {
     const c = el("div", "card");
@@ -541,9 +594,16 @@ fn start(m: &amp;'static Mod) -> Result&lt;(), String&gt; {
     if (presets === null && failure === null) return;
     const box = failure !== null || !presets.length ? el("div", "empty", failure !== null ? failure : say("none")) : el("div", "grid");
     box.id = "list";
-    if (failure === null && presets.length) presets.forEach((p, i) => { const c = card(p); if (first) motion.reveal(c, i * 0.07); box.append(c); });
+    if (failure === null && presets.length) presets.slice(0, HOME).forEach((p, i) => { const c = card(p); if (first) motion.reveal(c, i * 0.07); box.append(c); });
     list.replaceWith(box);
     list = box;
+    document.getElementById("more")?.remove();
+    if (failure === null && presets.length > HOME) {
+      const more = el("a", "btn ghost more", say("more")(presets.length - HOME));
+      more.id = "more"; more.href = "#games";
+      box.after(more);
+    }
+    renderAll();
     document.getElementById("count").textContent = presets && presets.length ? say("count")(presets.length) : "";
   }
   fetch("index.json", { cache: "no-store" })
@@ -572,7 +632,7 @@ fn start(m: &amp;'static Mod) -> Result&lt;(), String&gt; {
 
   {
   // What rises into view: the blocks of each section, the items of a list one after the other.
-  document.querySelectorAll("main section").forEach(sec => {
+  document.querySelectorAll("main section:not(#games)").forEach(sec => {
     let i = 0;
     for (const node of sec.children) {
       if (node.id === "list") continue;
@@ -594,6 +654,7 @@ fn start(m: &amp;'static Mod) -> Result&lt;(), String&gt; {
     bar.style.setProperty("--p", max > 0 ? Math.min(1, y / max) : 0);
     up.classList.toggle("show", y > 600);
     let current = -1;
+    if (document.body.classList.contains("games-view")) { links.forEach(a => a.classList.remove("active")); return; }
     sections.forEach((s, k) => { if (s && s.getBoundingClientRect().top < innerHeight * 0.35) current = k; });
     links.forEach((a, k) => a.classList.toggle("active", k === current));
   }
@@ -665,6 +726,19 @@ fn start(m: &amp;'static Mod) -> Result&lt;(), String&gt; {
     pre.append(b);
   });
   showLanguage(document.documentElement.dataset.lang);
+
+  const games = document.getElementById("games");
+  function route(e) {
+    const on = location.hash === "#games", was = document.body.classList.contains("games-view");
+    document.body.classList.toggle("games-view", on);
+    games.hidden = !on;
+    if (on && !was) { scrollTo(0, 0); if (e && matchMedia("(hover:hover)").matches) search.focus(); }
+    // Back from the games: the section asked for was hidden when the browser looked for it.
+    if (!on && was) { const target = location.hash && document.querySelector(location.hash); if (target) target.scrollIntoView(); else scrollTo(0, 0); }
+    onScroll();
+  }
+  addEventListener("hashchange", route);
+  route();
   }
 </script>
 </body>
