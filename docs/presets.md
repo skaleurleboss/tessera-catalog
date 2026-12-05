@@ -34,7 +34,7 @@ dans `presets/official-keys.txt`, puis recompilez.
    `.tesa` voulus dans `site\` et lancer `tessera preset index site`.
 4. Commit et push de `site/` sur `main` : le workflow `.github/workflows/pages.yml` le publie
    (réglage du dépôt : Pages > Source > GitHub Actions).
-5. Dans l'app : Réglages > adresse du catalogue, `https://skaleurleboss.github.io/tessera/`.
+5. Dans l'app : Réglages > adresse du catalogue, `https://tessera-loader.github.io/tessera/`.
 
 L'app télécharge `index.json`, puis chaque fichier : son SHA-256 doit correspondre à l'index,
 puis sa signature doit être officielle. Seul `https://` est accepté, 16 Mio au plus par fichier.

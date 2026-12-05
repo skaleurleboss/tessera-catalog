@@ -15,12 +15,12 @@ game, which pauses the game from inside while the mods that are on load, then le
   `%LOCALAPPDATA%\Tessera\profiles\`). Grand Theft Auto VI is there as planned, until its PC
   release.
 - `site/`: the website and the official preset catalog, published on
-  https://skaleurleboss.github.io/tessera/ (see [docs/presets.md](docs/presets.md)).
+  https://tessera-loader.github.io/tessera/ (see [docs/presets.md](docs/presets.md)).
 - `crates/dummy-game` and `scripts/e2e.ps1`: an end-to-end test that needs no game.
 
 The desktop app (game presets, mods, launching, the Atelier) is built elsewhere; its builds,
 with `tessera.exe` and the host, are in this repository's
-[Releases](https://github.com/skaleurleboss/tessera/releases).
+[Releases](https://github.com/tessera-loader/tessera/releases).
 
 No game's code or files are in this repository. What is known of a game's build (where its
 native table is, its natives' names) is data beside the mod or library that needs it, for that
