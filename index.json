@@ -1,4 +1,13 @@
 {
   "format": 1,
-  "presets": []
+  "presets": [
+    {
+      "id": "cs2",
+      "name": "Counter-Strike 2",
+      "version": 1,
+      "file": "cs2.tesa",
+      "sha256": "977b21f7a6d71904b110bdc31b10f47cc7be283e08c8a2fe58382e43f9ca23e3",
+      "library": "cs2-lib 0.1.0"
+    }
+  ]
 }
