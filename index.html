@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:">
+<title>Tessera</title>
+<script>
+  document.documentElement.classList.add("js");
+  // The language: the visitor's last choice, else their browser's (French or English).
+  (() => {
+    let l = null;
+    try { l = localStorage.getItem("tessera-lang"); } catch {}
+    if (l !== "fr" && l !== "en") l = (navigator.language || "").toLowerCase().startsWith("fr") ? "fr" : "en";
+    document.documentElement.dataset.lang = l;
+    document.documentElement.lang = l;
+  })();
+</script>
+<style>
+  :root { --bg:#f7f6fb; --card:#fff; --text:#1d1b26; --muted:#6b6880; --border:#e3e0ee; --accent:#534AB7; --accent-bg:#ecebfa; --code:#f1f0f7; --warn:#8a5a00; --warn-bg:#fff4dc; --ok:#1d6b45; --ok-bg:#e3f5ea; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17161c; --card:#1f1e26; --text:#ecebf3; --muted:#9a97ad; --border:#2e2c38; --accent:#8F88E6; --accent-bg:#2a2650; --code:#26252f; --warn:#f1c46b; --warn-bg:#3a2f16; --ok:#7fd4a4; --ok-bg:#183326; }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.6 "Segoe UI", system-ui, sans-serif; }
+  a { color:var(--accent); }
+  .top { position:sticky; top:0; z-index:2; background:color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter:blur(8px); border-bottom:1px solid var(--border); }
+  .top .in { max-width:920px; margin:0 auto; padding:10px 20px; display:flex; align-items:center; gap:18px; }
+  .brand { display:flex; align-items:center; gap:10px; font-weight:600; font-size:17px; color:var(--text); text-decoration:none; }
+  nav { display:flex; gap:16px; margin-left:auto; flex-wrap:wrap; }
+  nav a { color:var(--muted); text-decoration:none; font-size:14px; }
+  nav a:hover { color:var(--text); }
+  main { max-width:920px; margin:0 auto; padding:8px 20px 64px; }
+  section { padding-top:40px; scroll-margin-top:48px; }  /* a menu link lands under the sticky bar, not behind it */
+  h1 { font-size:30px; line-height:1.2; margin:28px 0 8px; letter-spacing:-.01em; }
+  h2 { font-size:21px; margin:0 0 6px; }
+  h3 { font-size:16px; margin:22px 0 6px; }
+  .lead { color:var(--muted); font-size:16px; max-width:680px; margin:0; }
+  p.muted, .muted { color:var(--muted); }
+  .pill { display:inline-block; background:var(--accent-bg); color:var(--accent); border-radius:999px; padding:1px 10px; font-size:12px; font-weight:500; }
+  .pill.warn { background:var(--warn-bg); color:var(--warn); }
+  .pill.ok { background:var(--ok-bg); color:var(--ok); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(270px, 1fr)); gap:14px; margin:18px 0; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px 18px; display:flex; flex-direction:column; gap:8px; min-width:0; }
+  .card .name { font-weight:600; font-size:16px; }
+  .meta { color:var(--muted); font-size:13px; }
+  .sha { color:var(--muted); font:11px/1.4 Consolas, monospace; word-break:break-all; }
+  .row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .grow { flex:1; }
+  a.btn { background:var(--accent); color:#fff; text-decoration:none; padding:7px 14px; border-radius:8px; font-size:13px; white-space:nowrap; align-self:flex-start; }
+  a.btn.ghost { background:transparent; color:var(--accent); border:1px solid var(--border); }
+  .empty { background:var(--card); border:1px dashed var(--border); border-radius:12px; padding:18px; color:var(--muted); margin:18px 0; }
+  code { font-family:Consolas, monospace; font-size:13px; background:var(--code); padding:1px 5px; border-radius:4px; }
+  pre { background:var(--code); border:1px solid var(--border); border-radius:10px; padding:12px 14px; overflow:auto; font:13px/1.5 Consolas, monospace; margin:10px 0; }
+  pre code { background:none; padding:0; }
+  .steps { counter-reset:s; list-style:none; padding:0; margin:14px 0; display:grid; gap:12px; }
+  .steps > li { counter-increment:s; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:12px 16px 12px 52px; position:relative; }
+  .steps > li::before { content:counter(s); position:absolute; left:16px; top:12px; width:24px; height:24px; border-radius:50%; background:var(--accent-bg); color:var(--accent); font-weight:600; font-size:13px; display:grid; place-items:center; }
+  .steps pre { margin:8px 0 2px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; margin:10px 0; background:var(--card); border:1px solid var(--border); border-radius:10px; overflow:hidden; }
+  th, td { text-align:left; padding:8px 12px; border-top:1px solid var(--border); vertical-align:top; }
+  th { border-top:none; color:var(--muted); font-weight:500; font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+  td code { white-space:nowrap; }
+  .lib { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:18px 20px; margin:16px 0; }
+  .lib header { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .note { border-left:3px solid var(--warn); background:var(--warn-bg); color:var(--text); padding:8px 12px; border-radius:0 8px 8px 0; font-size:14px; margin:12px 0; }
+  ul.plain { padding-left:20px; margin:8px 0; }
+  footer { color:var(--muted); font-size:13px; border-top:1px solid var(--border); margin-top:48px; padding-top:16px; }
+
+  /* ---- Languages: every text is there twice, the other one hidden ---- */
+  html[data-lang="fr"] [data-l="en"], html[data-lang="en"] [data-l="fr"] { display:none !important; }
+  .lang { position:relative; display:flex; border:1px solid var(--border); border-radius:999px; padding:2px; margin-left:6px; }
+  .lang button { position:relative; z-index:1; border:0; background:none; color:var(--muted); font:600 12px "Segoe UI", system-ui, sans-serif;
+                 width:34px; padding:3px 0; border-radius:999px; cursor:pointer; transition:color .25s; }
+  .lang button:hover { color:var(--text); }
+  .lang button[aria-pressed="true"] { color:var(--accent); }
+  .lang button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .lang-pill { position:absolute; top:2px; left:2px; width:34px; height:calc(100% - 4px); border-radius:999px; background:var(--accent-bg);
+               transition:transform .35s var(--spring); }
+  html[data-lang="en"] .lang-pill { transform:translateX(34px); }
+
+  /* ---- Motion ---- */
+  :root { --ease:cubic-bezier(.2,.8,.2,1); --spring:cubic-bezier(.34,1.56,.64,1);
+          --lift:0 2px 4px rgb(30 24 80 / .06), 0 14px 36px rgb(83 74 183 / .16); --soft:0 1px 2px rgb(30 24 80 / .05), 0 6px 18px rgb(30 24 80 / .07); }
+  @media (prefers-color-scheme: dark) { :root { --lift:0 2px 4px rgb(0 0 0 / .3), 0 16px 40px rgb(0 0 0 / .45); --soft:0 6px 18px rgb(0 0 0 / .3); } }
+
+  /* The bar at the top: a shadow once the page scrolls, a thin line that fills with the reading. */
+  .top { transition:box-shadow .3s var(--ease); }
+  .top.scrolled { box-shadow:0 6px 24px rgb(20 16 60 / .08); }
+  .progress { position:absolute; left:0; bottom:-1px; height:2px; width:100%; background:linear-gradient(90deg, var(--accent), #AFA9EC);
+              transform-origin:left; transform:scaleX(var(--p, 0)); }
+
+  /* The logo: its three tiles fall into place, and part on hover. */
+  .brand svg { overflow:visible; }
+  .brand .hx { transform-box:fill-box; transform-origin:center; transition:transform .5s var(--spring); }
+  .js .brand .hx { animation:tile .7s var(--spring) backwards; }
+  .brand .hx1 { animation-delay:.05s; } .brand .hx2 { animation-delay:.15s; } .brand .hx3 { animation-delay:.25s; }
+  @keyframes tile { from { opacity:0; transform:scale(.2) rotate(-90deg); } }
+  .brand:hover .hx1 { transform:translate(-2px,-2px) rotate(-30deg); }
+  .brand:hover .hx2 { transform:translate(2px,-2px) rotate(30deg); }
+  .brand:hover .hx3 { transform:translateY(3px) rotate(60deg); }
+
+  /* Menu: an underline slides in under the link pointed at, and stays under the section in view. */
+  nav a { position:relative; padding:3px 0; transition:color .2s; }
+  nav a::after { content:""; position:absolute; left:0; right:0; bottom:-3px; height:2px; border-radius:2px; background:var(--accent);
+                 transform:scaleX(0); transform-origin:right; transition:transform .35s var(--ease); }
+  nav a:hover::after, nav a.active::after { transform:scaleX(1); transform-origin:left; }
+  nav a.active { color:var(--text); }
+
+  main a:not(.btn):not(.pill) { text-decoration-color:color-mix(in srgb, var(--accent) 35%, transparent); text-underline-offset:3px; transition:text-decoration-color .2s; }
+  main a:not(.btn):not(.pill):hover { text-decoration-color:var(--accent); }
+
+  /* The title comes in, the hexagons beside it float. */
+  .hero { position:relative; }
+  .facts { list-style:none; padding:0; margin:18px 0 0; display:grid; gap:10px; max-width:700px; }
+  .facts li { position:relative; padding-left:22px; color:var(--muted); }
+  .facts li b { color:var(--text); }
+  .facts li::before { content:""; position:absolute; left:2px; top:.55em; width:9px; height:9px; border-radius:2px; background:var(--accent); transform:rotate(45deg); }
+  .js .facts li { animation:rise .8s var(--ease) backwards; }
+  .js .facts li:nth-child(1) { animation-delay:.2s; } .js .facts li:nth-child(2) { animation-delay:.28s; } .js .facts li:nth-child(3) { animation-delay:.36s; }
+  .hero-art { position:absolute; right:-8px; top:-6px; width:150px; height:150px; pointer-events:none; opacity:.9; }
+  .hero-art .f { transform-box:fill-box; transform-origin:center; animation:float 7s ease-in-out infinite; }
+  .hero-art .f2 { animation-duration:8.5s; animation-delay:-2s; } .hero-art .f3 { animation-duration:6s; animation-delay:-4s; }
+  @keyframes float { 50% { transform:translateY(-8px) rotate(8deg); } }
+  @media (max-width:760px) { .hero-art { display:none; } }
+  .js .hero h1, .js .hero .lead { animation:rise .8s var(--ease) backwards; }
+  .js .hero .lead { animation-delay:.12s; }
+  h1 .accent { background:linear-gradient(90deg, var(--accent), #AFA9EC, var(--accent)); background-size:200% 100%;
+               -webkit-background-clip:text; background-clip:text; color:transparent; animation:sheen 6s linear infinite; }
+  @keyframes sheen { to { background-position:-200% 0; } }
+
+  /* What scrolls into view rises into place, one item after the other. */
+  .js .reveal { opacity:0; }
+  .js .reveal.in { opacity:1; animation:rise .7s var(--ease) backwards; animation-delay:var(--d, 0s); }
+  @keyframes rise { from { opacity:0; transform:translateY(18px) scale(.985); } }
+
+  /* Buttons: they lift on hover, sink when pressed, a ripple spreads from the click. */
+  a.btn { position:relative; overflow:hidden; display:inline-flex; align-items:center; gap:7px; box-shadow:0 1px 2px rgb(0 0 0 / .12);
+          transition:transform .2s var(--ease), box-shadow .25s var(--ease), background-color .2s; }
+  a.btn:hover { transform:translateY(-2px); background:color-mix(in srgb, var(--accent) 86%, white); box-shadow:0 8px 22px color-mix(in srgb, var(--accent) 42%, transparent); }
+  a.btn:active { transform:translateY(0) scale(.96); transition-duration:.08s; }
+  a.btn:focus-visible, a.pill:focus-visible, nav a:focus-visible, .copy:focus-visible, .to-top:focus-visible { outline:2px solid var(--accent); outline-offset:3px; border-radius:6px; }
+  a.btn .ic { display:inline-block; transition:transform .3s var(--spring); }
+  a.btn:hover .ic { transform:translateY(2px); }
+  .ripple { position:absolute; border-radius:50%; pointer-events:none; background:rgb(255 255 255 / .5); transform:scale(0); animation:ripple .65s var(--ease) forwards; }
+  @keyframes ripple { to { transform:scale(1); opacity:0; } }
+
+  /* Cards: they lift, their border takes the accent, a soft light follows the pointer. */
+  .card, .lib, .steps > li { --mx:-999px; --my:-999px;
+    background:radial-gradient(280px circle at var(--mx) var(--my), color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%), var(--card); }
+  .card { transition:transform .35s var(--ease), box-shadow .35s var(--ease), border-color .35s; }
+  .card:hover { transform:translateY(-4px); box-shadow:var(--lift); border-color:color-mix(in srgb, var(--accent) 45%, var(--border)); }
+  .card:active { transform:translateY(-1px) scale(.99); transition-duration:.1s; }
+  .lib { transition:box-shadow .35s var(--ease), border-color .35s; }
+  .lib:hover { box-shadow:var(--soft); border-color:color-mix(in srgb, var(--accent) 35%, var(--border)); }
+  .steps > li { transition:transform .35s var(--ease), box-shadow .35s var(--ease), border-color .35s; }
+  .steps > li:hover { transform:translateX(5px); box-shadow:var(--soft); border-color:color-mix(in srgb, var(--accent) 40%, var(--border)); }
+  .steps > li::before { transition:transform .45s var(--spring), background-color .3s, color .3s; }
+  .steps > li:hover::before { transform:scale(1.18) rotate(-10deg); background:var(--accent); color:#fff; }
+
+  .pill { transition:transform .3s var(--spring), box-shadow .25s; }
+  .pill:hover { transform:translateY(-1px) scale(1.05); }
+  a.pill:hover { box-shadow:0 4px 12px color-mix(in srgb, var(--accent) 30%, transparent); }
+  td { transition:background-color .2s; }
+  tr:hover td { background:color-mix(in srgb, var(--accent) 6%, transparent); }
+  .note { transition:transform .3s var(--ease); } .note:hover { transform:translateX(3px); }
+
+  /* Code: its border lights up, a copy button appears. */
+  pre { position:relative; transition:border-color .25s, box-shadow .25s; }
+  pre:hover { border-color:color-mix(in srgb, var(--accent) 40%, var(--border)); box-shadow:var(--soft); }
+  .copy { position:absolute; top:8px; right:8px; font:12px "Segoe UI", system-ui, sans-serif; color:var(--accent); background:var(--card);
+          border:1px solid var(--border); border-radius:7px; padding:3px 9px; cursor:pointer; opacity:0; transform:translateY(-4px);
+          transition:opacity .2s, transform .25s var(--ease), background-color .2s; }
+  pre:hover .copy, .copy:focus-visible { opacity:1; transform:none; }
+  .copy:hover { background:var(--accent-bg); }
+  .copy:active { transform:scale(.94); }
+  .copy.done { opacity:1; color:var(--ok); animation:pop .35s var(--spring); }
+  @keyframes pop { 40% { transform:scale(1.15); } }
+
+  /* While the catalog loads: cards that shimmer. */
+  .skel { height:150px; border-radius:12px; border:1px solid var(--border);
+          background:linear-gradient(100deg, var(--card) 30%, color-mix(in srgb, var(--accent) 8%, var(--card)) 50%, var(--card) 70%) 0 0 / 300% 100%;
+          animation:shimmer 1.4s linear infinite; }
+  @keyframes shimmer { to { background-position:-150% 0; } }
+
+  /* Back to the top: shows up once the page has scrolled. */
+  .to-top { position:fixed; right:20px; bottom:20px; width:40px; height:40px; border-radius:50%; border:1px solid var(--border);
+            background:var(--card); color:var(--accent); font-size:18px; cursor:pointer; box-shadow:var(--soft);
+            opacity:0; transform:translateY(16px) scale(.8); pointer-events:none; transition:opacity .3s, transform .35s var(--spring), background-color .2s; }
+  .to-top.show { opacity:1; transform:none; pointer-events:auto; }
+  .to-top:hover { background:var(--accent-bg); transform:translateY(-3px); }
+  .to-top:active { transform:scale(.92); }
+
+  /* Scrollbars in the site's colors (the page's, and the code blocks' when a line is too long):
+     a thin rounded pill, no arrows, that brightens over its block and takes the accent under the
+     pointer. The browser's own controls follow the light or dark theme. */
+  :root { color-scheme:light dark; --thumb:color-mix(in srgb, var(--muted) 38%, transparent);
+          --thumb-near:color-mix(in srgb, var(--muted) 62%, transparent); --thumb-hi:color-mix(in srgb, var(--accent) 80%, transparent); }
+  ::selection { background:color-mix(in srgb, var(--accent) 32%, transparent); }
+  ::-webkit-scrollbar { width:12px; height:12px; background:transparent; }
+  ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background:transparent; }
+  ::-webkit-scrollbar-button { display:none; width:0; height:0; }
+  ::-webkit-scrollbar-thumb { background:var(--thumb) padding-box; border:3px solid transparent; border-radius:999px; min-width:36px; min-height:36px; }
+  pre::-webkit-scrollbar { height:11px; }
+  pre:hover::-webkit-scrollbar-thumb { background-color:var(--thumb-near); }
+  ::-webkit-scrollbar-thumb:hover, pre:hover::-webkit-scrollbar-thumb:hover { background-color:var(--thumb-hi); border-width:2px; }
+  ::-webkit-scrollbar-thumb:active, pre:hover::-webkit-scrollbar-thumb:active { background-color:var(--accent); border-width:2px; }
+  /* Firefox has only the standard properties. */
+  @supports not selector(::-webkit-scrollbar) {
+    * { scrollbar-width:thin; scrollbar-color:var(--thumb) transparent; }
+    pre:hover { scrollbar-color:var(--thumb-hi) transparent; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; }
+    .js .reveal { opacity:1; }
+    .progress { display:none; }
+  }
+</style>
+</head>
+<body>
+<div class="top"><div class="in">
+  <a class="brand" href="#top" data-up>
+    <svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true">
+      <g fill="#7F77DD"><polygon class="hx hx1" points="20,7 31.3,13.5 31.3,26.5 20,33 8.7,26.5 8.7,13.5"/><polygon class="hx hx2" points="45.5,7 56.8,13.5 56.8,26.5 45.5,33 34.2,26.5 34.2,13.5"/></g>
+      <polygon class="hx hx3" fill="#534AB7" points="32.75,30.5 44,37 44,50 32.75,56.5 21.5,50 21.5,37"/>
+    </svg>Tessera</a>
+  <nav>
+    <a href="#top" data-up>Tessera</a>
+    <a href="#presets">Presets</a>
+    <a href="#creer"><span data-l="fr">Créer un mod</span><span data-l="en">Make a mod</span></a>
+    <a href="#librairies"><span data-l="fr">Librairies</span><span data-l="en">Libraries</span></a>
+    <a href="#securite"><span data-l="fr">Sécurité</span><span data-l="en">Security</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Langue / Language">
+    <span class="lang-pill" aria-hidden="true"></span>
+    <button type="button" data-set="fr" lang="fr" title="Français">FR</button>
+    <button type="button" data-set="en" lang="en" title="English">EN</button>
+  </div>
+</div><div class="progress" aria-hidden="true"></div></div>
+<main>
+  <div class="hero" id="top">
+  <svg class="hero-art" viewBox="0 0 64 64" aria-hidden="true">
+    <polygon class="f f1" fill="#7F77DD" opacity=".55" points="20,7 31.3,13.5 31.3,26.5 20,33 8.7,26.5 8.7,13.5"/>
+    <polygon class="f f2" fill="#AFA9EC" opacity=".55" points="45.5,7 56.8,13.5 56.8,26.5 45.5,33 34.2,26.5 34.2,13.5"/>
+    <polygon class="f f3" fill="#534AB7" opacity=".5" points="32.75,30.5 44,37 44,50 32.75,56.5 21.5,50 21.5,37"/>
+  </svg>
+  <h1 data-l="fr"><span class="accent">Tessera</span>, le chargeur de mods pour vos jeux Windows</h1>
+  <h1 data-l="en"><span class="accent">Tessera</span>, the mod loader for your Windows games</h1>
+  <p class="lead" data-l="fr">Tessera démarre un jeu et y charge vos mods, pour jouer en solo et hors ligne. Une app pour
+     choisir le jeu et activer les mods, une commande <code>tessera</code> pour ceux qui les écrivent.</p>
+  <p class="lead" data-l="en">Tessera starts a game and loads your mods into it, for single-player, offline play. An app to
+     pick the game and turn mods on, a <code>tessera</code> command for those who write them.</p>
+  <ul class="facts" data-l="fr">
+    <li><b>Un jeu, un preset.</b> Un fichier <code>.tesa</code> dit comment démarrer le jeu et y charger les mods.
+        Les presets officiels sont signés, et peuvent apporter la <b>librairie du jeu</b> pour les créateurs.</li>
+    <li><b>Dans le langage que vous voulez.</b> Lua, WebAssembly, Rust ou C : un mod appelle les librairies
+        par le nom de leurs fonctions, pareil depuis chaque langage.</li>
+    <li><b>Prudent.</b> Les presets officiels tiennent les modes en ligne à l'écart, et rien n'est chargé tant qu'un anti-cheat nommé par le preset tourne.</li>
+  </ul>
+  <ul class="facts" data-l="en">
+    <li><b>One game, one preset.</b> A <code>.tesa</code> file says how to start the game and load mods into it.
+        Official presets are signed, and can bring the <b>game library</b> for mod makers.</li>
+    <li><b>In the language you like.</b> Lua, WebAssembly, Rust or C: a mod calls libraries
+        by the names of their functions, the same way from every language.</li>
+    <li><b>Careful.</b> Official presets keep online modes out of reach, and nothing is loaded while an anti-cheat named by the preset is running.</li>
+  </ul>
+  </div>
+
+  <section id="presets">
+    <h2><span data-l="fr">Presets officiels et librairies de jeu</span><span data-l="en">Official presets and game libraries</span>
+      <span class="pill ok"><span data-l="fr">signés par Tessera</span><span data-l="en">signed by Tessera</span></span></h2>
+    <p class="muted" data-l="fr">Dans l'app : <b>Catalogue</b> installe et met à jour. Ou téléchargez le fichier et
+       <b>Importer</b> (ou <code>tessera preset import fichier.tesa</code>). L'app vérifie l'empreinte donnée ici, puis la signature.</p>
+    <p class="muted" data-l="en">In the app: <b>Catalogue</b> installs and updates. Or download the file and use
+       <b>Importer</b> (or <code>tessera preset import file.tesa</code>). The app checks the fingerprint given here, then the signature.</p>
+    <div id="list" class="grid" aria-busy="true"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+  </section>
+
+  <section id="creer">
+    <h2><span data-l="fr">Créer un mod en 5 minutes</span><span data-l="en">Make a mod in 5 minutes</span></h2>
+    <p class="muted" data-l="fr">Dans le langage que vous voulez : <b>Lua</b> (rien à installer, rien à compiler), <b>WebAssembly</b>
+       (Rust, C, C++, Zig, Go… tout ce qui y compile), ou un DLL en Rust ou en C. Les librairies de jeu répondent
+       par le nom de leurs fonctions : elles s'appellent pareil depuis chaque langage.</p>
+    <p class="muted" data-l="en">In the language you like: <b>Lua</b> (nothing to install, nothing to compile), <b>WebAssembly</b>
+       (Rust, C, C++, Zig, Go… anything that compiles to it), or a DLL in Rust or C. Game libraries answer
+       by the names of their functions: they are called the same way from every language.</p>
+    <ol class="steps">
+      <li><span data-l="fr"><b>Un projet</b>, pour tous les jeux ou pour un jeu dont la librairie est installée :</span>
+          <span data-l="en"><b>A project</b>, for every game or for a game whose library is installed:</span>
+        <pre data-l="fr"><code>tessera new mon-mod --lua                        # un script Lua
+tessera new mon-mod --lua --game gta5-enhanced   # avec la librairie de GTA V
+tessera new mon-mod --wasm                       # WebAssembly
+tessera new mon-mod                              # un DLL en Rust (--c : en C)</code></pre>
+        <pre data-l="en"><code>tessera new my-mod --lua                         # a Lua script
+tessera new my-mod --lua --game gta5-enhanced    # with GTA V's library
+tessera new my-mod --wasm                        # WebAssembly
+tessera new my-mod                               # a DLL in Rust (--c: in C)</code></pre></li>
+      <li><span data-l="fr"><b>L'essayer sans le jeu</b> : compilé, installé, lancé dans un jeu factice, journal en direct.</span>
+          <span data-l="en"><b>Try it without the game</b>: built, installed, started in a stand-in game, its log live.</span>
+        <pre data-l="fr"><code>cd mon-mod
+tessera dev --factice</code></pre>
+        <pre data-l="en"><code>cd my-mod
+tessera dev --factice</code></pre></li>
+      <li data-l="fr"><b>Changer le code et enregistrer</b> : <code>tessera dev</code> recompile et remplace le mod dans le jeu
+        qui tourne. L'ancienne copie retire ses hooks et arrête ses threads avant que la nouvelle démarre.
+        Une erreur de compilation n'arrête rien.</li>
+      <li data-l="en"><b>Change the code and save</b>: <code>tessera dev</code> rebuilds and replaces the mod in the running
+        game. The old copy removes its hooks and stops its threads before the new one starts.
+        A build error stops nothing.</li>
+      <li data-l="fr"><b>Dans le vrai jeu</b>, lancé par Tessera : <code>tessera dev</code> dans le dossier du mod.
+        <code>tessera send mon-mod ping</code> parle au mod, <code>tessera log -f</code> suit le journal.</li>
+      <li data-l="en"><b>In the real game</b>, started through Tessera: <code>tessera dev</code> in the mod's folder.
+        <code>tessera send my-mod ping</code> talks to the mod, <code>tessera log -f</code> follows the log.</li>
+    </ol>
+<pre data-l="fr"><code>-- main.lua
+local gta5 = tessera.lib("gta5-lib")
+tessera.log("bonjour")
+gta5.on_frame(function()
+    local moi = gta5.native("PLAYER_PED_ID")
+    local x, y, z = gta5.native_vector("GET_ENTITY_COORDS", moi, true)
+end)
+tessera.serve(function(ligne) return "reçu " .. ligne end)   -- tessera send mon-mod ...</code></pre>
+<pre data-l="en"><code>-- main.lua
+local gta5 = tessera.lib("gta5-lib")
+tessera.log("hello")
+gta5.on_frame(function()
+    local me = gta5.native("PLAYER_PED_ID")
+    local x, y, z = gta5.native_vector("GET_ENTITY_COORDS", me, true)
+end)
+tessera.serve(function(line) return "got " .. line end)   -- tessera send my-mod ...</code></pre>
+    <p class="muted"><span data-l="fr">Le même mod en DLL Rust :</span><span data-l="en">The same mod as a Rust DLL:</span></p>
+<pre data-l="fr"><code>use tessera_sdk::modkit::Mod;
+
+fn start(m: &amp;'static Mod) -> Result&lt;(), String&gt; {
+    m.log("bonjour");
+    let vitesse = m.settings().float("vitesse").unwrap_or(1.0); // setting.vitesse du manifest
+    m.every(std::time::Duration::from_secs(1), |m| m.log("tic"));
+    m.serve("mon-mod", |ligne| format!("reçu {ligne}"))?;
+    Ok(())
+}
+
+tessera_sdk::mod_main!(start);</code></pre>
+<pre data-l="en"><code>use tessera_sdk::modkit::Mod;
+
+fn start(m: &amp;'static Mod) -> Result&lt;(), String&gt; {
+    m.log("hello");
+    let speed = m.settings().float("speed").unwrap_or(1.0); // setting.speed in the manifest
+    m.every(std::time::Duration::from_secs(1), |m| m.log("tick"));
+    m.serve("my-mod", |line| format!("got {line}"))?;
+    Ok(())
+}
+
+tessera_sdk::mod_main!(start);</code></pre>
+    <p class="muted" data-l="fr"><code>mod_main!</code> lit l'id dans le manifest ; une panique va dans le journal au lieu de faire
+       planter le jeu. Hooks : <code>m.hook_inline</code>, <code>m.hook_import</code>, <code>m.hook_vtable</code>,
+       <code>m.hook_slot</code>, retirés quand le mod est remplacé. Un hook inline ne copie que des instructions
+       qu'il décode à coup sûr, sinon il refuse en donnant les octets.</p>
+    <p class="muted" data-l="en"><code>mod_main!</code> reads the id from the manifest; a panic goes to the log instead of
+       crashing the game. Hooks: <code>m.hook_inline</code>, <code>m.hook_import</code>, <code>m.hook_vtable</code>,
+       <code>m.hook_slot</code>, removed when the mod is replaced. An inline hook only copies instructions
+       it decodes for certain; otherwise it refuses, giving the bytes.</p>
+  </section>
+
+  <section id="librairies">
+    <h2><span data-l="fr">Librairies de jeu</span><span data-l="en">Game libraries</span></h2>
+    <p class="muted" data-l="fr">Facultatives deux fois : un preset n'en a pas forcément, et installée, une librairie ne se charge
+       que si un mod activé a <code>requires = &lt;id&gt;</code> dans son <code>manifest.txt</code>.
+       <code>tessera new --game &lt;jeu&gt;</code> place le côté mod de la librairie dans <code>src/</code>.</p>
+    <p class="muted" data-l="en">Optional twice over: a preset does not always have one, and once installed, a library only loads
+       when a mod turned on has <code>requires = &lt;id&gt;</code> in its <code>manifest.txt</code>.
+       <code>tessera new --game &lt;game&gt;</code> puts the mod side of the library in <code>src/</code>.</p>
+
+    <div class="lib" id="gta5-lib">
+      <header><h3 style="margin:0">GTA V Enhanced · <code>gta5-lib</code></h3>
+        <span class="pill">build 1.0.1158.16</span>
+        <span class="pill"><span data-l="fr">mode histoire</span><span data-l="en">story mode</span></span>
+        <span class="pill warn"><span data-l="fr">pas encore essayée en jeu</span><span data-l="en">not tried in the game yet</span></span></header>
+      <ul class="plain" data-l="fr">
+        <li><b>Une frame</b> : des fonctions appelées une fois par frame sur le thread des scripts du jeu, là où les natives s'appellent.</li>
+        <li><b>Les natives par leur nom</b> (6 601, table d'OpenV, MIT), aussi par l'interface <code>natives.v1</code> du SDK.</li>
+      </ul>
+      <ul class="plain" data-l="en">
+        <li><b>A frame</b>: functions called once per frame on the game's script thread, where natives are called.</li>
+        <li><b>Natives by name</b> (6,601, OpenV's table, MIT), also through the SDK's <code>natives.v1</code> interface.</li>
+      </ul>
+<pre data-l="fr"><code>mod gta5;
+
+fn start(m: &amp;'static Mod) -> Result&lt;(), String&gt; {
+    let gta = gta5::Gta5::get(m)?;
+    gta.on_frame(m, |f| {
+        let moi = f.call("PLAYER_PED_ID", &amp;[])?[0];
+        let (x, y, z) = gta5::vector(&amp;f.call("GET_ENTITY_COORDS", &amp;[moi, gta5::bool(true)])?);
+        Ok(())
+    })
+}</code></pre>
+<pre data-l="en"><code>mod gta5;
+
+fn start(m: &amp;'static Mod) -> Result&lt;(), String&gt; {
+    let gta = gta5::Gta5::get(m)?;
+    gta.on_frame(m, |f| {
+        let me = f.call("PLAYER_PED_ID", &amp;[])?[0];
+        let (x, y, z) = gta5::vector(&amp;f.call("GET_ENTITY_COORDS", &amp;[me, gta5::bool(true)])?);
+        Ok(())
+    })
+}</code></pre>
+      <table data-l="fr">
+        <tr><th>gta5.v1</th><th>Ce que c'est</th></tr>
+        <tr><td><code>on_frame(f, user)</code></td><td>Ajoute <code>f(user)</code>, appelée à chaque frame sur le thread des scripts.</td></tr>
+        <tr><td><code>off_frame(f, user)</code></td><td>La retire ; au retour, elle ne tourne plus.</td></tr>
+        <tr><td><code>handler(nom)</code></td><td>Le handler d'une native, 0 si inconnue.</td></tr>
+        <tr><td><code>call(handler, args, n, ret)</code></td><td>Appelle une native (32 arguments au plus, 3 mots de retour). Seulement dans une fonction de frame.</td></tr>
+        <tr><td><code>joaat(nom)</code>, <code>build()</code></td><td>Le hachage du jeu d'un nom ; la build.</td></tr>
+      </table>
+      <table data-l="en">
+        <tr><th>gta5.v1</th><th>What it is</th></tr>
+        <tr><td><code>on_frame(f, user)</code></td><td>Adds <code>f(user)</code>, called every frame on the script thread.</td></tr>
+        <tr><td><code>off_frame(f, user)</code></td><td>Removes it; once it returns, it no longer runs.</td></tr>
+        <tr><td><code>handler(name)</code></td><td>A native's handler, 0 if unknown.</td></tr>
+        <tr><td><code>call(handler, args, n, ret)</code></td><td>Calls a native (32 arguments at most, 3 words returned). Only in a frame function.</td></tr>
+        <tr><td><code>joaat(name)</code>, <code>build()</code></td><td>The game's hash of a name; the build.</td></tr>
+      </table>
+      <p class="muted" data-l="fr">La frame : le handler d'une native dans la table des natives du jeu (des données, pas du code) est remplacé,
+         comme le fait l'exemple <code>trainer</code>. Réglage <code>frame_native</code> : GET_FRAME_TIME (défaut), GET_GAME_TIMER ou PLAYER_PED_ID.
+         Fichiers pour les mods : <a href="dev/gta5-lib/gta5.rs">gta5.rs</a> · <a href="dev/gta5-lib/tessera_gta5.h">tessera_gta5.h</a></p>
+      <p class="muted" data-l="en">The frame: a native's handler in the game's native table (data, not code) is replaced,
+         as the <code>trainer</code> example does. Setting <code>frame_native</code>: GET_FRAME_TIME (default), GET_GAME_TIMER or PLAYER_PED_ID.
+         Files for mods: <a href="dev/gta5-lib/gta5.rs">gta5.rs</a> · <a href="dev/gta5-lib/tessera_gta5.h">tessera_gta5.h</a></p>
+    </div>
+
+    <div class="lib" id="cs2-lib">
+      <header><h3 style="margin:0">Counter-Strike 2 · <code>cs2-lib</code></h3>
+        <span class="pill"><span data-l="fr">-insecure seulement</span><span data-l="en">-insecure only</span></span>
+        <span class="pill warn"><span data-l="fr">pas encore essayée en jeu</span><span data-l="en">not tried in the game yet</span></span></header>
+      <p class="muted" style="margin:6px 0" data-l="fr">Ne se charge que dans un jeu lancé avec <code>-insecure</code> (VAC coupé, pas de serveurs officiels) :
+         du code dans le jeu avec VAC actif ferait bannir le compte.</p>
+      <p class="muted" style="margin:6px 0" data-l="en">Only loads in a game started with <code>-insecure</code> (VAC off, no official servers):
+         code in the game with VAC on would get the account banned.</p>
+      <table data-l="fr">
+        <tr><th>cs2.v1</th><th>Ce que c'est</th></tr>
+        <tr><td><code>create_interface(module, version)</code></td><td>La fonction <code>CreateInterface</code> qu'exportent les DLL du jeu (vérifié : engine2, schemasystem, client, tier0), appelée comme la déclare le Source SDK public. Ex. <code>SchemaSystem_001</code>.</td></tr>
+        <tr><td><code>module(nom)</code></td><td>Où un DLL du jeu est chargé, et sa taille.</td></tr>
+        <tr><td><code>console(commande, ms)</code></td><td>Une commande et ce qu'elle affiche, par VConsole2 (jeu lancé avec <code>-tools</code>). Bloquant : depuis un thread du mod.</td></tr>
+      </table>
+      <table data-l="en">
+        <tr><th>cs2.v1</th><th>What it is</th></tr>
+        <tr><td><code>create_interface(module, version)</code></td><td>The <code>CreateInterface</code> function the game's DLLs export (checked: engine2, schemasystem, client, tier0), called as the public Source SDK declares it. E.g. <code>SchemaSystem_001</code>.</td></tr>
+        <tr><td><code>module(name)</code></td><td>Where a game DLL is loaded, and its size.</td></tr>
+        <tr><td><code>console(command, ms)</code></td><td>A command and what it prints, through VConsole2 (game started with <code>-tools</code>). Blocking: from a thread of the mod.</td></tr>
+      </table>
+      <p class="muted" data-l="fr">Pas dedans, faute de le savoir à coup sûr : rappel par frame, fonctions virtuelles du système de schémas, liste des entités.
+         Fichiers pour les mods : <a href="dev/cs2-lib/cs2.rs">cs2.rs</a> · <a href="dev/cs2-lib/tessera_cs2.h">tessera_cs2.h</a></p>
+      <p class="muted" data-l="en">Not in it, for lack of knowing it for certain: a per-frame callback, the schema system's virtual functions, the entity list.
+         Files for mods: <a href="dev/cs2-lib/cs2.rs">cs2.rs</a> · <a href="dev/cs2-lib/tessera_cs2.h">tessera_cs2.h</a></p>
+    </div>
+  </section>
+
+  <section id="securite">
+    <h2><span data-l="fr">Sécurité</span><span data-l="en">Security</span></h2>
+    <ul class="plain" data-l="fr">
+      <li>Un preset est <b>officiel</b> seulement s'il est signé (Ed25519) par une clé intégrée à Tessera. La signature couvre tous ses fichiers, librairie comprise : un octet changé, et il est refusé.</li>
+      <li>Une <b>librairie</b> est du code qui tourne dans le jeu : elle n'est installée que depuis un preset officiel. Un preset non signé qui en apporte une est refusé, même importé « comme le vôtre ».</li>
+      <li>Le contenu d'une archive est limité : noms simples, extensions de données, 8 Mio par DLL, 16 Mio l'archive.</li>
+      <li>Les jeux en ligne restent hors de portée : GTA V en mode histoire sans BattlEye, Counter-Strike 2 avec <code>-insecure</code> seulement. Tessera ne charge rien pendant qu'un anti-cheat d'un réglage de jeu tourne.</li>
+    </ul>
+    <ul class="plain" data-l="en">
+      <li>A preset is <b>official</b> only if it is signed (Ed25519) by a key built into Tessera. The signature covers all its files, library included: one byte changed, and it is refused.</li>
+      <li>A <b>library</b> is code that runs in the game: it is only installed from an official preset. An unsigned preset that brings one is refused, even imported "as your own".</li>
+      <li>What an archive may hold is limited: plain names, data extensions, 8 MiB per DLL, 16 MiB for the archive.</li>
+      <li>Online games stay out of reach: GTA V in story mode without BattlEye, Counter-Strike 2 with <code>-insecure</code> only. Tessera loads nothing while an anti-cheat named by a game setting is running.</li>
+    </ul>
+  </section>
+
+  <button class="to-top" type="button" aria-label="↑">↑</button>
+  <footer><span data-l="fr">Tessera · ce site ne contient que des fichiers publiés par</span><span data-l="en">Tessera · this site only holds files published by</span>
+    <code>scripts/publish-catalog.ps1</code>. <span id="count"></span></footer>
+</main>
+<script>
+  // The words the page writes itself, in both languages.
+  const WORDS = {
+    fr: { version: "version", library: "librairie", download: "Télécharger", none: "Aucun preset publié pour l'instant.",
+          format: "index.json au format ", count: n => "· " + n + " preset(s) publié(s).", copy: "Copier", copied: "Copié ✓",
+          cannot: "Impossible", up: "Revenir en haut", title: "Tessera · le chargeur de mods pour vos jeux Windows" },
+    en: { version: "version", library: "library", download: "Download", none: "No preset published yet.",
+          format: "index.json in format ", count: n => "· " + n + " preset(s) published.", copy: "Copy", copied: "Copied ✓",
+          cannot: "Could not copy", up: "Back to the top", title: "Tessera · the mod loader for your Windows games" },
+  };
+  const say = key => WORDS[document.documentElement.dataset.lang === "en" ? "en" : "fr"][key];
+
+  let list = document.getElementById("list");
+  let presets = null, failure = null;
+  function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function card(p) {
+    const c = el("div", "card");
+    c.append(el("div", "name", p.name));
+    const tags = el("div", "row");
+    tags.append(el("span", "meta", p.id + " · " + say("version") + " " + p.version));
+    if (typeof p.library === "string" && p.library) {
+      const [lib] = p.library.split(" ");
+      const a = el("a", "pill", say("library") + " " + p.library);
+      if (/^[a-z0-9-]+$/.test(lib)) a.href = "#" + lib;
+      tags.append(a);
+    }
+    c.append(tags, el("div", "sha", "SHA-256 " + p.sha256));
+    const a = el("a", "btn"); a.href = p.file; a.download = p.file;
+    a.append(el("span", "ic", "↓"), say("download"));
+    c.append(a);
+    return c;
+  }
+  // Draws the list again in the language shown (the cards come in one after the other the first time).
+  function render(first) {
+    if (presets === null && failure === null) return;
+    const box = failure !== null || !presets.length ? el("div", "empty", failure !== null ? failure : say("none")) : el("div", "grid");
+    box.id = "list";
+    if (failure === null && presets.length) presets.forEach((p, i) => { const c = card(p); if (first) motion.reveal(c, i * 0.07); box.append(c); });
+    list.replaceWith(box);
+    list = box;
+    document.getElementById("count").textContent = presets && presets.length ? say("count")(presets.length) : "";
+  }
+  fetch("index.json", { cache: "no-store" })
+    .then(r => { if (!r.ok) throw new Error("index.json : " + r.status); return r.json(); })
+    .then(index => {
+      if (index.format !== 1) throw new Error(say("format") + index.format);
+      presets = index.presets.filter(p => /^[A-Za-z0-9._-]+\.tesa$/.test(p.file) && !p.file.includes(".."));
+      render(true);
+    })
+    .catch(e => { failure = String(e.message || e); render(true); });
+</script>
+<script>
+  // Motion: everything here is decoration, and stops when the system asks for less motion.
+  const motion = (() => {
+    const calm = matchMedia("(prefers-reduced-motion: reduce)");
+    const seen = "IntersectionObserver" in window && new IntersectionObserver(entries => {
+      for (const e of entries) if (e.isIntersecting) { e.target.classList.add("in"); seen.unobserve(e.target); }
+    }, { rootMargin: "0px 0px -8% 0px" });
+    function reveal(node, delay) {
+      node.classList.add("reveal");
+      node.style.setProperty("--d", (delay || 0) + "s");
+      if (seen && !calm.matches) seen.observe(node); else node.classList.add("in");
+    }
+    return { reveal, calm };
+  })();
+
+  {
+  // What rises into view: the blocks of each section, the items of a list one after the other.
+  document.querySelectorAll("main section").forEach(sec => {
+    let i = 0;
+    for (const node of sec.children) {
+      if (node.id === "list") continue;
+      if (node.matches(".steps")) { [...node.children].forEach((li, k) => motion.reveal(li, k * 0.08)); continue; }
+      if (node.matches("ul.plain")) { [...node.children].forEach((li, k) => motion.reveal(li, k * 0.06)); continue; }
+      motion.reveal(node, Math.min(i++, 4) * 0.06);
+    }
+  });
+
+  // The top bar: its shadow, the reading line, the section in view; the button back up.
+  const topBar = document.querySelector(".top"), bar = document.querySelector(".progress"), up = document.querySelector(".to-top");
+  const links = [...document.querySelectorAll("nav a")];  // the first one, Tessera, is the top of the page
+  const sections = links.map(a => document.querySelector(a.getAttribute("href")));
+  let ticking = false;
+  function onScroll() {
+    ticking = false;
+    const y = scrollY, max = document.documentElement.scrollHeight - innerHeight;
+    topBar.classList.toggle("scrolled", y > 4);
+    bar.style.setProperty("--p", max > 0 ? Math.min(1, y / max) : 0);
+    up.classList.toggle("show", y > 600);
+    let current = -1;
+    sections.forEach((s, k) => { if (s && s.getBoundingClientRect().top < innerHeight * 0.35) current = k; });
+    links.forEach((a, k) => a.classList.toggle("active", k === current));
+  }
+  addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  onScroll();
+  // Tessera (the tab and the logo) and the round button go all the way up, where the page opens.
+  const toTop = e => {
+    if (e) e.preventDefault();
+    history.replaceState(null, "", location.pathname);
+    scrollTo({ top: 0, behavior: motion.calm.matches ? "auto" : "smooth" });
+  };
+  up.addEventListener("click", () => toTop());
+  document.querySelectorAll("[data-up]").forEach(a => a.addEventListener("click", toTop));
+
+  // The language switch: the page shows the other text at once, and remembers the choice.
+  const buttons = [...document.querySelectorAll(".lang button")];
+  function showLanguage(l) {
+    document.documentElement.dataset.lang = l;
+    document.documentElement.lang = l;
+    document.title = say("title");
+    up.setAttribute("aria-label", say("up"));
+    buttons.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.set === l)));
+    document.querySelectorAll(".copy:not(.done)").forEach(b => b.textContent = say("copy"));
+    render(false);
+    onScroll();
+  }
+  buttons.forEach(b => b.addEventListener("click", () => {
+    try { localStorage.setItem("tessera-lang", b.dataset.set); } catch {}
+    showLanguage(b.dataset.set);
+  }));
+
+  // A ripple from where a button is clicked.
+  document.addEventListener("pointerdown", e => {
+    const b = e.target.closest("a.btn, .to-top");
+    if (!b || motion.calm.matches || b.classList.contains("to-top")) return;
+    const r = b.getBoundingClientRect(), size = Math.max(r.width, r.height) * 2.2;
+    const w = document.createElement("span");
+    w.className = "ripple";
+    w.style.cssText = `width:${size}px;height:${size}px;left:${e.clientX - r.left - size / 2}px;top:${e.clientY - r.top - size / 2}px`;
+    b.append(w);
+    w.addEventListener("animationend", () => w.remove());
+  });
+
+  // A soft light that follows the pointer over the cards.
+  document.addEventListener("pointermove", e => {
+    const c = e.target.closest(".card, .lib, .steps > li");
+    if (!c || motion.calm.matches) return;
+    const r = c.getBoundingClientRect();
+    c.style.setProperty("--mx", (e.clientX - r.left) + "px");
+    c.style.setProperty("--my", (e.clientY - r.top) + "px");
+  }, { passive: true });
+  document.addEventListener("pointerout", e => {
+    const c = e.target.closest(".card, .lib, .steps > li");
+    if (c && !c.contains(e.relatedTarget)) { c.style.setProperty("--mx", "-999px"); c.style.setProperty("--my", "-999px"); }
+  });
+
+  // Each code block can be copied in one click.
+  document.querySelectorAll("pre").forEach(pre => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "copy"; b.textContent = say("copy");
+    b.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(pre.querySelector("code")?.innerText ?? pre.innerText);
+        b.textContent = say("copied");
+      } catch { b.textContent = say("cannot"); }
+      b.classList.remove("done"); void b.offsetWidth; b.classList.add("done");
+      setTimeout(() => { b.textContent = say("copy"); b.classList.remove("done"); }, 1600);
+    });
+    pre.append(b);
+  });
+  showLanguage(document.documentElement.dataset.lang);
+  }
+</script>
+</body>
+</html>
