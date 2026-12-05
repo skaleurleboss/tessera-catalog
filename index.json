@@ -8,6 +8,14 @@
       "file": "cs2.tesa",
       "sha256": "977b21f7a6d71904b110bdc31b10f47cc7be283e08c8a2fe58382e43f9ca23e3",
       "library": "cs2-lib 0.1.0"
+    },
+    {
+      "id": "gta5-enhanced",
+      "name": "Grand Theft Auto V Enhanced",
+      "version": 1,
+      "file": "gta5-enhanced.tesa",
+      "sha256": "15875a6686c0651073d86e105bc9af00969813c3a4427ade2bcf1bc70c77a559",
+      "library": "gta5-lib 0.1.0"
     }
   ]
 }
