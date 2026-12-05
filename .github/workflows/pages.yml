@@ -1,6 +1,7 @@
 # Publie site/ (la page, index.json, les .tesa officiels) sur GitHub Pages :
 # https://skaleurleboss.github.io/tessera/
-# Réglage du dépôt : Pages > Source > GitHub Actions.
+# Réglage du dépôt : Pages > Source > GitHub Actions. « Deployment failed, try again later » :
+# échec passager côté GitHub, relancer (Actions > site > Re-run).
 name: site
 on:
   push:
