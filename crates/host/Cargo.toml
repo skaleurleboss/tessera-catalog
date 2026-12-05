@@ -1,0 +1,14 @@
+[package]
+name = "tessera-host"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "The DLL tessera loads into a game: it loads the mods and hands them the API"
+
+[lib]
+name = "tessera_host"
+crate-type = ["cdylib"]
+
+[dependencies]
+tessera-sdk.workspace = true
+windows-sys = { workspace = true, features = ["Win32_System_Kernel"] }

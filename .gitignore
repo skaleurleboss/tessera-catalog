@@ -1,1 +1,8 @@
+/target
+/examples/hello/mod/*.dll
+/examples/random-ped/mod/*.dll
+/examples/live/mod/*.dll
+/examples/trainer/mod/*.dll
+**/.loaded/
+# The official preset key never goes in a repository.
 *.key

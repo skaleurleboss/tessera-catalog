@@ -1,0 +1,7 @@
+# GTA V Enhanced 1.0.1158.16, story mode: the player takes the model of a random passer-by.
+# F7: another one (not during a mission). Cutscenes are skipped as they start.
+id = random-ped
+name = Random passer-by
+version = 0.1.0
+games = gta5-enhanced
+entry = random_ped.dll

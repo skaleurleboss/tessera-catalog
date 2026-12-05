@@ -1,0 +1,8 @@
+# GTA V Enhanced 1.0.1158.16, story mode: F5 god mode, F6 super speed, F8 fly, F9 noclip,
+# F10 explore (a random passer-by, a death that drops the prologue, town fixed up).
+# Flying: W/S along the camera, A/D sideways, Space up, Ctrl down, Shift faster.
+id = trainer
+name = Trainer
+version = 0.2.0
+games = gta5-enhanced
+entry = trainer.dll

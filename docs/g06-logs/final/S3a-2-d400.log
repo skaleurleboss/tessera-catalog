@@ -1,0 +1,15 @@
+﻿== S3a-2-d400  (S3a, delay 400 ms) ==
+anchor at 1796364734596, pause seen at 0, killed at 1796364735006, loader alive at kill+: False
+pause 457 ms; resumed 21 ms after kill; ticks after kill 432; game exit 0; canary asleep
+-- loader stdout --
+tessera: waiting for dummy-game.exe (game dummy-game, mods in C:\Users\user\Documents\tessera\target\g06\S3a-2-d400\mods) ...
+tessera: dummy-game.exe started (pid 9848); loading in 2 s
+
+-- host log --
+1796364734 [host] test stall before the pause: 3000 ms
+1796364737 [host] in pid 9848, game dummy-game (file version 9.9.9.9), main module 0x7ff7df580000 (0x2b000 bytes), mods C:\Users\user\Documents\tessera\target\g06\S3a-2-d400\mods
+1796364737 [host] game paused (5 threads) while the mods load
+1796364738 [slow] init done
+1796364738 [host] slow  loaded
+1796364738 [host] 1 mod(s) loaded; the game goes on
+

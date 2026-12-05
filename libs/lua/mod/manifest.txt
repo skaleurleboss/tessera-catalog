@@ -1,0 +1,8 @@
+# lua-lib: Tessera's Lua runtime. It comes with Tessera and loads only when a mod's entry is
+# a .lua file (such a mod needs it without saying so).
+id = lua-lib
+name = Lua runtime
+version = 0.1.0
+kind = backend
+games = *
+entry = lua_lib.dll

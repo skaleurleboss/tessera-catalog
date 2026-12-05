@@ -1,0 +1,9 @@
+id = gta5
+name = Grand Theft Auto V (Legacy)
+status = supported
+exe = GTA5.exe
+block = BEService.exe, BEService_x64.exe, GTA5_BE.exe
+install = C:\Program Files\Rockstar Games\Grand Theft Auto V
+install = C:\Program Files (x86)\Rockstar Games\Grand Theft Auto V
+starter = PlayGTAV.exe
+starter_args = -nobattleye

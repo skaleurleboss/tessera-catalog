@@ -1,0 +1,15 @@
+﻿== S4-3-d1500  (S4, delay 1500 ms) ==
+anchor at 1796365011210, pause seen at 1796365011009, killed at 1796365012711, loader alive at kill+: False
+pause 4475 ms; resumed 2773 ms after kill; ticks after kill 256; game exit 0; canary asleep
+-- loader stdout --
+tessera: waiting for dummy-game.exe (game dummy-game, mods in C:\Users\user\Documents\tessera\target\g06\S4-3-d1500\mods) ...
+tessera: dummy-game.exe started (pid 4564); loading in 2 s
+
+-- host log --
+1796365010 [host] in pid 4564, game dummy-game (file version 9.9.9.9), main module 0x7ff7df580000 (0x2b000 bytes), mods C:\Users\user\Documents\tessera\target\g06\S4-3-d1500\mods
+1796365011 [host] game paused (5 threads) while the mods load
+1796365011 [host] test stall after the pause: 4000 ms
+1796365015 [slow] init done
+1796365015 [host] slow  loaded
+1796365015 [host] 1 mod(s) loaded; the game goes on
+

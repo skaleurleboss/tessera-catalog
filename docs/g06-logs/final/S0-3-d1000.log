@@ -1,0 +1,10 @@
+﻿== S0-3-d1000  (S0, delay 1000 ms) ==
+anchor at 1796364353214, pause seen at 0, killed at 1796364354229, loader alive at kill+: False
+pause 32 ms; resumed 11 ms after kill; ticks after kill 409; game exit 0; canary asleep
+-- loader stdout --
+tessera: waiting for dummy-game.exe (game dummy-game, mods in C:\Users\user\Documents\tessera\target\g06\S0-3-d1000\mods) ...
+tessera: dummy-game.exe started (pid 19436); loading in 2 s
+tessera: test stall at before-inject for 4000 ms
+
+-- host log --
+

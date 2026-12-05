@@ -1,0 +1,32 @@
+[workspace]
+resolver = "2"
+members = ["crates/sdk", "crates/core", "crates/host", "crates/proxy", "crates/cli", "examples/hello", "examples/random-ped", "examples/live", "examples/trainer", "crates/dummy-game", "crates/test-mod", "libs/gta5", "libs/cs2", "libs/lua", "libs/wasm"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+
+[workspace.dependencies]
+tessera-sdk = { path = "crates/sdk" }
+tessera-core = { path = "crates/core" }
+windows-sys = { version = "0.59", features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_Security_WinTrust",
+    "Win32_Security_Cryptography",
+    "Win32_Security_Cryptography_Catalog",
+    "Win32_Security_Cryptography_Sip",
+    "Win32_System_Threading",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Memory",
+    "Win32_System_Diagnostics_Debug",
+    "Win32_System_Diagnostics_ToolHelp",
+    "Win32_System_ProcessStatus",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_System_Pipes",
+    "Win32_System_IO",
+    "Win32_Storage_FileSystem",
+    "Win32_System_SystemInformation",
+    "Win32_UI_WindowsAndMessaging",
+] }

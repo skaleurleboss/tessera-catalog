@@ -1,0 +1,8 @@
+runs mods whose entry is a .wasm module (any language that compiles to WebAssembly); imports from "tessera":
+log(ptr, len) : a line in the log
+setting(name, name_len, out, cap) -> i32 : a setting's text, its length (-1: none)
+call(lib, lib_len, name, name_len, args, args_len, out, cap) -> i32 : a library's function, values encoded; < 0: failed, the reason in out
+every(ms, export, export_len) : calls the export every ms
+serve(export, export_len) : `tessera send <id> <line>` calls the export with the line
+reply(ptr, len) : the channel's answer, from inside the serve export
+exports: memory, tessera_start() -> i32, and as needed tessera_stop(), tessera_alloc(len) -> ptr

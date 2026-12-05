@@ -1,0 +1,19 @@
+# Grand Theft Auto VI on PC. Planned: the PC version is not released, so nothing about the
+# executable is known and nothing is guessed. tessera refuses this profile until every
+# field in `missing` is filled from the official PC release.
+id = gta6
+name = Grand Theft Auto VI
+status = planned
+exe =
+block =
+install =
+starter =
+starter_args =
+# Gates, enforced by tessera before it loads anything:
+#   signer: the Authenticode publisher the executable must be signed by (to confirm on the
+#           released game; the publisher of the GTA V executables is used as the expectation).
+#   builds: the executable file versions accepted. Empty = none: each released build is
+#           added once the backend has been checked against it.
+signer = Rockstar Games, Inc.
+builds =
+missing = exe, install, starter, starter_args, block, builds

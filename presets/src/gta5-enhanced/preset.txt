@@ -1,0 +1,12 @@
+# Official preset: Grand Theft Auto V Enhanced is built into Tessera, so this preset only
+# brings its library for mod makers (gta5-lib); the built-in profile stays as it is.
+version = 1
+id = gta5-enhanced
+name = Grand Theft Auto V Enhanced
+status = supported
+exe = GTA5_Enhanced.exe
+block = BEService.exe, BEService_x64.exe, GTA5_Enhanced_BE.exe
+install = C:\Program Files (x86)\Rockstar Games\Grand Theft Auto V Enhanced
+install = C:\Program Files\Rockstar Games\Grand Theft Auto V Enhanced
+starter = PlayGTAV.exe
+starter_args = -nobattleye

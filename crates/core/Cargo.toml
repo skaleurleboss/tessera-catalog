@@ -1,0 +1,17 @@
+[package]
+name = "tessera-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "What tessera.exe and the Tessera app share: game profiles, executable checks, running processes, folders"
+
+[dependencies]
+ed25519-dalek = { version = "2", features = ["rand_core"] }
+flate2 = { version = "1.1.11", features = ["rust_backend"] }
+rand_core = { version = "0.6", features = ["getrandom"] }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+sha2 = { version = "0.11.3", default-features = false }
+tessera-sdk.workspace = true
+windows-sys.workspace = true
+zip = { version = "9.9.0", default-features = false, features = ["deflate-flate2"] }

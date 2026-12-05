@@ -1,0 +1,9 @@
+runs mods whose entry is a .lua file (Lua 5.4); in the script:
+tessera.id, tessera.game, tessera.game_version : this mod, the game
+tessera.log(...) : a line in the log (print does the same)
+tessera.setting(name) : setting.<name> of manifest.txt, typed (bool, number, text)
+tessera.every(ms, function) : calls it every ms (return false to stop)
+tessera.after(ms, function) : calls it once
+tessera.serve(function(line) -> text) : answers `tessera send <id> <line>`
+tessera.on_unload(function) : called when the mod is replaced or stopped
+tessera.lib(id) : a library; lib.name(...) calls its function name, lib.describe() lists them

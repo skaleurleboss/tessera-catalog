@@ -1,0 +1,17 @@
+﻿== S2-5-d2800  (S2, delay 2800 ms) ==
+paused at 0, killed at 0, loader alive at kill+: True
+pause never seen; canary WOKE (resumed more than paused) | pause 31 ms; resumed -1 ms after kill; ticks after kill 582; game exit 0; canary WOKE
+-- loader stdout --
+tessera: waiting for dummy-game.exe (game dummy-game, mods in C:\Users\user\Documents\tessera\target\g06\S2-5-d2800\mods) ...
+tessera: dummy-game.exe started (pid 10116); loading in 1 s
+tessera: host loaded in pid 10116; game resumed; the game was let go early (its loader was busy)
+tessera: the host's log is C:\Users\user\Documents\tessera\target\g06\S2-5-d2800\bin\tessera.log
+
+-- host log --
+1796362875 [host] in pid 10116, game dummy-game (file version 9.9.9.9), main module 0x7ff7df580000 (0x2b000 bytes), mods C:\Users\user\Documents\tessera\target\g06\S2-5-d2800\mods
+1796362878 [slow] init done
+1796362878 [host] slow  loaded
+1796362878 [host] 1 mod(s) loaded; the game goes on
+
+-- guardian log --
+

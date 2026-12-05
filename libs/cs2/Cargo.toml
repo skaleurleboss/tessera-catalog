@@ -1,0 +1,15 @@
+[package]
+name = "cs2-lib"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+description = "Counter-Strike 2's library for Tessera mods (-insecure only): CreateInterface, modules, the console"
+publish = false
+
+[lib]
+name = "cs2_lib"
+crate-type = ["cdylib"]
+
+[dependencies]
+tessera-sdk.workspace = true
+windows-sys.workspace = true

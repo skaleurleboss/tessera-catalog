@@ -1,0 +1,15 @@
+[package]
+name = "live"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "GTA V Enhanced (story mode): call the game's script functions by name while it runs"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+tessera-sdk.workspace = true
+
+[dependencies.windows-sys]
+workspace = true

@@ -1,0 +1,9 @@
+[package]
+name = "tessera-sdk"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "What a Tessera mod gets from the host, for mods written in Rust"
+
+[dependencies]
+windows-sys = { workspace = true, features = ["Win32_System_Kernel"] }

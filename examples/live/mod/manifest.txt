@@ -1,0 +1,7 @@
+# GTA V Enhanced 1.0.1158.16, story mode: a console into the running game.
+# tessera send live "GET_ENTITY_COORDS me true"   (tessera send live help)
+id = live
+name = Live console
+version = 0.1.0
+games = gta5-enhanced
+entry = live.dll

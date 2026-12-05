@@ -1,0 +1,12 @@
+﻿== S1-1-d0  (S1, delay 0 ms) ==
+paused at 1796362669878, killed at 1796362670081, loader alive at kill+: False
+game FROZEN (killed after 25 s) | pause 22 ms; resumed -1 ms after kill; ticks after kill 0; game exit frozen; canary asleep
+-- loader stdout --
+tessera: waiting for dummy-game.exe (game dummy-game, mods in C:\Users\user\Documents\tessera\target\g06\S1-1-d0\mods) ...
+tessera: dummy-game.exe started (pid 2700); loading in 1 s
+tessera: test stall at after-suspend for 4000 ms
+
+-- host log --
+
+-- guardian log --
+

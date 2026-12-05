@@ -1,0 +1,13 @@
+[package]
+name = "trainer"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "GTA V Enhanced (story mode): god mode, super speed, fly and noclip on F5/F6/F8/F9"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+tessera-sdk.workspace = true
+windows-sys.workspace = true

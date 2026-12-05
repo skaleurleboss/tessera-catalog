@@ -1,0 +1,3 @@
+create_interface(module, version) -> integer : CreateInterface of a game DLL ("schemasystem.dll", "SchemaSystem_001"); the object's address, 0 when none
+module(name) -> base, size : where a game DLL is loaded (0, 0 when it is not)
+console(command, ms = 1500) -> string : runs a console command, its output during ms (game started with -tools; blocking: not from a frame)

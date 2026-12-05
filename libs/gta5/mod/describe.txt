@@ -1,0 +1,11 @@
+build() -> string : the build the library runs on
+joaat(name) -> integer : the game's hash of a name (models, weapons...)
+native(name, args...) -> integer : calls a native (in a frame function only); integers, numbers (as float), bools, strings
+native_float(name, args...) -> number : the same, its result read as a float
+native_bool(name, args...) -> bool : the same, its result read as a BOOL
+native_vector(name, args...) -> x, y, z : the same, its result read as a Vector3
+native_string(name, args...) -> string : the same, its result read as a text
+native_raw(name, args...) -> w0, w1, w2 : the same, the three return words as they are
+as_float(word) -> number : a return word read as a float
+on_frame(function) -> handle : runs the function once per game frame, on the script thread, where natives can be called
+off_frame(handle) -> bool : stops it (as releasing the handle does)

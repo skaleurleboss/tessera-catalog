@@ -1,0 +1,12 @@
+[package]
+name = "hello"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "A Tessera mod that says hello: logs what the host gives it and writes hello.txt"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+tessera-sdk.workspace = true

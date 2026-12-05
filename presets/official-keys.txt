@@ -1,0 +1,5 @@
+# Les clés publiques Ed25519 dont les presets .tesa sont officiels, une par ligne (hex).
+# Intégrées à tessera.exe et à l'app au build. Vide : aucun preset n'est officiel.
+# Pour en ajouter une : tessera preset keygen <fichier de clé hors du dépôt>, puis copier
+# ici la clé publique qu'il affiche.
+98f4f7eff5f37cb2181b602a6ec18454c01eac7b3b2ebd7dc675bcce4b9d4598

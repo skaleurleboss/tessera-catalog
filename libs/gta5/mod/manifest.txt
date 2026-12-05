@@ -1,0 +1,10 @@
+# gta5-lib: GTA V Enhanced's library for mod makers, from the official gta5-enhanced preset.
+# Loaded only when a mod has `requires = gta5-lib`. Story mode, build 1.0.1158.16 only.
+id = gta5-lib
+name = GTA V Enhanced library
+version = 0.1.0
+kind = backend
+games = gta5-enhanced
+builds = 1.0.1158.16
+entry = gta5_lib.dll
+setting.frame_native = choice GET_FRAME_TIME GET_FRAME_TIME|GET_GAME_TIMER|PLAYER_PED_ID : The native whose calls by the game's scripts give the frame (one another mod does not take)

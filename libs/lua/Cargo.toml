@@ -1,0 +1,17 @@
+[package]
+name = "lua-lib"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+description = "Tessera's Lua runtime: mods that are a Lua script, with every game library's calls"
+publish = false
+
+[lib]
+name = "lua_lib"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+tessera-sdk.workspace = true
+# Lua 5.4, built from source into the DLL (no Lua to install); `send`: one state usable from
+# the game's threads (mlua locks it, re-entrantly).
+mlua = { version = "0.12", features = ["lua54", "vendored", "send"] }

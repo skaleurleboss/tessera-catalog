@@ -1,0 +1,8 @@
+# wasm-lib: Tessera's WebAssembly runtime. It comes with Tessera and loads only when a mod's
+# entry is a .wasm module (such a mod needs it without saying so).
+id = wasm-lib
+name = WebAssembly runtime
+version = 0.1.0
+kind = backend
+games = *
+entry = wasm_lib.dll

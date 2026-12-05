@@ -1,0 +1,15 @@
+[package]
+name = "gta5-lib"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+description = "GTA V Enhanced 1.0.1158.16's library for Tessera mods: a frame on the script thread, natives by name"
+publish = false
+
+[lib]
+name = "gta5_lib"
+crate-type = ["cdylib"]
+
+[dependencies]
+tessera-sdk.workspace = true
+windows-sys.workspace = true

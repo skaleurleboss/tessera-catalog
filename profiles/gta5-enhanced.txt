@@ -1,0 +1,16 @@
+# A game profile: what tessera needs to know to start a game and load mods into it.
+# Built into tessera.exe; a file of another id in %LOCALAPPDATA%\Tessera\profiles adds a game.
+id = gta5-enhanced
+name = Grand Theft Auto V Enhanced
+status = supported
+exe = GTA5_Enhanced.exe
+block = BEService.exe, BEService_x64.exe, GTA5_Enhanced_BE.exe
+install = C:\Program Files (x86)\Rockstar Games\Grand Theft Auto V Enhanced
+install = C:\Program Files\Rockstar Games\Grand Theft Auto V Enhanced
+starter = PlayGTAV.exe
+# Rockstar's own switch for story mode without BattlEye.
+starter_args = -nobattleye
+# When to load the mods: ready = graphics (a window, and Direct3D, Vulkan or OpenGL loaded:
+# the default), window, or none; and at least delay seconds after the process appears (5).
+# ready = graphics
+# delay = 5

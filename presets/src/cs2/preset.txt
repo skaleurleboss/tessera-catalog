@@ -1,0 +1,13 @@
+# Official preset: Counter-Strike 2, single player and -insecure only (VAC off, no official
+# servers). Brings cs2-lib, the library for mod makers, loaded only when a mod requires it.
+version = 1
+id = cs2
+name = Counter-Strike 2
+status = supported
+exe = cs2.exe
+install = C:\Program Files (x86)\Steam\steamapps\common\Counter-Strike Global Offensive\game\bin\win64
+starter = cs2.exe
+# -insecure: VAC off for the run (no official servers); -tools: VConsole2, for tessera console.
+starter_args = -insecure -tools
+ready = graphics
+signer = Valve Corp.

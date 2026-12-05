@@ -1,0 +1,9 @@
+# A Tessera mod: this folder, with its DLL beside this file.
+id = hello
+name = Hello
+version = 0.1.0
+# The games it is for: profile ids separated by commas, or * for any game.
+games = *
+entry = hello.dll
+# A setting: the app shows it as a field; its value is kept in settings.txt beside this file.
+setting.every = int 0 0..3600 : Log a line every N seconds (0: never)

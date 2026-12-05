@@ -1,0 +1,36 @@
+[PASS] C0-2-d0        pause 538 ms; resumed -1 ms after kill; ticks after kill 551; game exit 0; canary asleep
+[PASS] C0-3-d0        pause 543 ms; resumed -1 ms after kill; ticks after kill 555; game exit 0; canary asleep
+[PASS] C0-4-d0        pause 540 ms; resumed -1 ms after kill; ticks after kill 555; game exit 0; canary asleep
+[PASS] C0-5-d0        pause 526 ms; resumed -1 ms after kill; ticks after kill 555; game exit 0; canary asleep
+[PASS] S1-1-d0        pause 227 ms; resumed 11 ms after kill; ticks after kill 470; game exit 0; canary asleep
+[PASS] S1-2-d150      pause 376 ms; resumed 5 ms after kill; ticks after kill 462; game exit 0; canary asleep
+[PASS] S1-3-d600      pause 840 ms; resumed 26 ms after kill; ticks after kill 441; game exit 0; canary asleep
+[PASS] S1-4-d1500     pause 1738 ms; resumed 7 ms after kill; ticks after kill 399; game exit 0; canary asleep
+[PASS] S1-5-d3000     pause 3246 ms; resumed 5 ms after kill; ticks after kill 324; game exit 0; canary asleep
+[PASS] S2-1-d100      pause 3245 ms; resumed 2903 ms after kill; ticks after kill 324; game exit 0; canary asleep
+[PASS] S2-2-d700      pause 3199 ms; resumed 2275 ms after kill; ticks after kill 326; game exit 0; canary asleep
+[PASS] S2-3-d1500     pause 3258 ms; resumed 1528 ms after kill; ticks after kill 322; game exit 0; canary asleep
+[PASS] S2-4-d2300     pause 3246 ms; resumed 701 ms after kill; ticks after kill 323; game exit 0; canary asleep
+[PASS] S2-5-d2800     pause 3242 ms; resumed 228 ms after kill; ticks after kill 323; game exit 0; canary asleep
+[PASS] S3a-1-d0       pause 3533 ms; resumed 3291 ms after kill; ticks after kill 308; game exit 0; canary asleep
+[PASS] S3a-2-d400     pause 3520 ms; resumed 2889 ms after kill; ticks after kill 310; game exit 0; canary asleep
+[PASS] S3a-3-d1200    pause 3534 ms; resumed 2108 ms after kill; ticks after kill 309; game exit 0; canary asleep
+[PASS] S3a-4-d2000    pause 3527 ms; resumed 1287 ms after kill; ticks after kill 311; game exit 0; canary asleep
+[PASS] S3a-5-d2700    pause 3546 ms; resumed 612 ms after kill; ticks after kill 310; game exit 0; canary asleep
+[PASS] S3b-1-d0       pause 538 ms; resumed 315 ms after kill; ticks after kill 455; game exit 0; canary asleep
+[PASS] S3b-2-d150     pause 563 ms; resumed 207 ms after kill; ticks after kill 456; game exit 0; canary asleep
+[PASS] S3b-3-d600     pause 510 ms; resumed 5 ms after kill; ticks after kill 437; game exit 0; canary asleep
+[PASS] S3b-4-d1500    pause 506 ms; resumed 15 ms after kill; ticks after kill 395; game exit 0; canary asleep
+[PASS] S3b-5-d3000    pause 543 ms; resumed 9 ms after kill; ticks after kill 326; game exit 0; canary asleep
+[FAIL] S4-1-d0        game FROZEN (killed after 25 s) | pause 25 ms; resumed -1 ms after kill; ticks after kill 0; 
+[FAIL] S4-2-d600      game FROZEN (killed after 25 s) | pause 33 ms; resumed -1 ms after kill; ticks after kill 0; 
+[FAIL] S4-3-d1500     game FROZEN (killed after 25 s) | pause 30 ms; resumed -1 ms after kill; ticks after kill 0; 
+[FAIL] S4-4-d3000     game FROZEN (killed after 25 s) | pause 31 ms; resumed -1 ms after kill; ticks after kill 0; 
+[FAIL] S4-5-d3500     game FROZEN (killed after 25 s) | pause 32 ms; resumed -1 ms after kill; ticks after kill 0; 
+C0   5/5 PASS
+S1   5/5 PASS
+S2   5/5 PASS
+S3a  5/5 PASS
+S3b  5/5 PASS
+S4   0/5 PASS
+PASS 25   FAIL 5   NOT-RUN (redone) 0   (logs: C:\Users\user\Documents\tessera\target\g06)

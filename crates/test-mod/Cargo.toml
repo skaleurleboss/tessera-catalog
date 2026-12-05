@@ -1,0 +1,15 @@
+[package]
+name = "tessera-test-mod"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "A mod for the test suite: does what behavior.txt in its folder says"
+publish = false
+
+[lib]
+name = "tessera_test_mod"
+crate-type = ["cdylib"]
+
+[dependencies]
+tessera-sdk.workspace = true
+windows-sys.workspace = true

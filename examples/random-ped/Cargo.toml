@@ -1,0 +1,13 @@
+[package]
+name = "random-ped"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "GTA V Enhanced (story mode): the player takes the model of a random passer-by; F7 for another"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+tessera-sdk.workspace = true
+windows-sys.workspace = true

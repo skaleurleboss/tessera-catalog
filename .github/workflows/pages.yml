@@ -1,9 +1,11 @@
-# Publie le catalogue (index.json, les .tesa officiels, index.html) sur GitHub Pages.
+# Publie site/ (la page, index.json, les .tesa officiels) sur GitHub Pages :
+# https://skaleurleboss.github.io/tessera/
 # Réglage du dépôt : Pages > Source > GitHub Actions.
-name: catalog
+name: site
 on:
   push:
     branches: [main]
+    paths: [site/**, .github/workflows/pages.yml]
   workflow_dispatch:
 permissions:
   contents: read
@@ -23,6 +25,6 @@ jobs:
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: site
       - id: deploy
         uses: actions/deploy-pages@v4

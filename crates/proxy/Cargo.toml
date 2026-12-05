@@ -1,0 +1,14 @@
+[package]
+name = "tessera-proxy"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "version.dll for a game's folder: Windows loads it into the game, it loads Tessera's host (no injection)"
+publish = false
+
+[lib]
+name = "tessera_proxy"
+crate-type = ["cdylib"]
+
+[dependencies]
+windows-sys.workspace = true
