@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,11 +7,11 @@
 <title>Tessera</title>
 <script>
   document.documentElement.classList.add("js");
-  // The language: the visitor's last choice, else their browser's (French or English).
+  // The language: the visitor's last choice, else English.
   (() => {
     let l = null;
     try { l = localStorage.getItem("tessera-lang"); } catch {}
-    if (l !== "fr" && l !== "en") l = (navigator.language || "").toLowerCase().startsWith("fr") ? "fr" : "en";
+    if (l !== "fr" && l !== "en") l = "en";
     document.documentElement.dataset.lang = l;
     document.documentElement.lang = l;
   })();
@@ -216,6 +216,34 @@
     *, *::before, *::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; }
     .js .reveal { opacity:1; }
     .progress { display:none; }
+  }
+  /* ---- Phones ---- */
+  .steps > li, .lib, main > section, .card { min-width:0; }
+  .steps { grid-template-columns:minmax(0, 1fr); }
+  pre { max-width:100%; }
+  @media (hover:none) { .copy { opacity:1; transform:none; } }  /* no hover on a touch screen */
+  @media (max-width:640px) {
+    body { font-size:15px; }
+    .top .in { flex-wrap:wrap; gap:6px 12px; padding:8px 14px; }
+    .lang { margin-left:auto; }
+    nav { order:3; flex-basis:100%; margin-left:0; flex-wrap:nowrap; overflow-x:auto; gap:18px; padding-bottom:4px; scrollbar-width:none; }
+    nav::-webkit-scrollbar { display:none; }
+    nav a { white-space:nowrap; }
+    nav a[data-up] { display:none; }  /* the logo already goes to the top */
+    main { padding:4px 14px 48px; }
+    section { padding-top:28px; scroll-margin-top:92px; }
+    h1 { font-size:26px; margin-top:20px; }
+    h2 { font-size:19px; }
+    .grid { grid-template-columns:minmax(0, 1fr); }
+    .steps > li { padding:12px 12px 12px 44px; }
+    .steps > li::before { left:12px; }
+    .lib { padding:14px; }
+    pre { font-size:12px; padding:10px 12px; }
+    pre:has(.copy) { padding-top:36px; }  /* the copy button above the first line, not over it */
+    table { display:block; overflow-x:auto; font-size:13px; }
+    th, td { padding:7px 9px; }
+    td code { white-space:normal; word-break:break-word; }
+    .to-top { right:14px; bottom:14px; }
   }
 </style>
 </head>
