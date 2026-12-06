@@ -8,6 +8,9 @@ engine alike, and a game is known to it by a few lines of data, not by code writ
 [Website and official presets](https://tessera-loader.github.io/tessera/) ·
 [Discord](https://discord.gg/b5K3XgPTrY): help, suggestions, bug reports, mods.
 
+> Tessera is for games you own, in single-player. Issues, presets, mods or support requests
+> for pirated, cracked or leaked builds are closed and removed, here and on the Discord.
+
 ## Why Tessera
 
 - **Universal.** Any Windows game: a game is a profile (`profiles/*.txt`) or a signed preset
