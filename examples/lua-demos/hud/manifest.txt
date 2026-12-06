@@ -1,0 +1,8 @@
+# hud: speed, clock and position in the top-left corner.
+id = hud
+name = Minimal HUD
+version = 0.1.0
+games = gta5-enhanced
+builds = 1.0.1158.16
+requires = gta5-lib
+entry = main.lua

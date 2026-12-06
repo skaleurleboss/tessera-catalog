@@ -1,0 +1,9 @@
+# chaos: the weather and the hour change every 2 seconds. Story mode only.
+#   tessera send chaos stop
+id = chaos
+name = Chaos
+version = 0.1.0
+games = gta5-enhanced
+builds = 1.0.1158.16
+requires = gta5-lib
+entry = main.lua

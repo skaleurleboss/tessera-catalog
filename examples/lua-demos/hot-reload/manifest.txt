@@ -1,0 +1,9 @@
+# hot-reload: a banner on screen. Change a value in main.lua, save,
+# and the running game updates in under a second (tessera dev).
+id = hot-reload
+name = Hot reload banner
+version = 0.1.0
+games = gta5-enhanced
+builds = 1.0.1158.16
+requires = gta5-lib
+entry = main.lua

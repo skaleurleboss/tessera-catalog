@@ -1,0 +1,11 @@
+# console: drive the game from a terminal.
+#   tessera send console weather snow
+#   tessera send console time 0
+#   tessera send console heal
+id = console
+name = Game console
+version = 0.1.0
+games = gta5-enhanced
+builds = 1.0.1158.16
+requires = gta5-lib
+entry = main.lua

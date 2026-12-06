@@ -1,0 +1,10 @@
+# spawner: press E to spawn a vehicle in front of the player.
+# The vehicle's name is a setting: the app shows it as a form.
+id = spawner
+name = Vehicle spawner
+version = 0.1.0
+games = gta5-enhanced
+builds = 1.0.1158.16
+requires = gta5-lib
+entry = main.lua
+setting.vehicle = text adder : Vehicle model (adder, sultan, zentorno...)
