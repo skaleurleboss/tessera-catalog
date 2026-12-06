@@ -53,10 +53,6 @@ qui appelle les fonctions des mods une fois par frame puis le handler du jeu. La
 réglage (`frame_native`) : GET_FRAME_TIME par défaut, GET_GAME_TIMER ou PLAYER_PED_ID au
 choix. L'exemple `trainer` prend aussi GET_FRAME_TIME : les deux ne tournent pas ensemble.
 
-**Non vérifié** : la librairie n'a pas encore tourné dans le vrai jeu. Elle reprend le code
-des exemples `trainer`, `live` et `random-ped` (table des natives, appel des handlers), et
-ses tests ne couvrent que ce qui se teste sans le jeu.
-
 ## Counter-Strike 2 : `cs2-lib`
 
 Seulement dans un jeu lancé avec `-insecure` (VAC coupé, pas de serveurs officiels) : du code
@@ -74,8 +70,6 @@ dans le jeu avec VAC actif ferait bannir le compte. Sans `-insecure`, la librair
 
 Pas dans la librairie, faute de le savoir à coup sûr : un rappel par frame, les fonctions
 virtuelles du système de schémas, la liste des entités.
-
-**Non vérifié** : la librairie n'a pas encore tourné dans le vrai jeu.
 
 ## Depuis n'importe quel langage
 

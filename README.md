@@ -57,6 +57,96 @@ runtimes come with Tessera and load only when such a mod is there. Every game li
 calls by the names of its functions (`tessera_sdk::call`, `call.<id>`), so Lua, WebAssembly,
 C and Rust mods reach it the same way. In French: [docs/langages.md](docs/langages.md).
 
+## For developers: making a game library
+
+A game library is the one place where code touches a game, so that mods (Lua, WebAssembly,
+C, Rust) only call functions by name. Full guides, in French:
+[docs/creer-une-librairie.md](docs/creer-une-librairie.md) and
+[docs/libraries.md](docs/libraries.md).
+
+### Layout
+
+```
+libs/<game>/
+  Cargo.toml          a cdylib that depends on tessera-sdk
+  src/lib.rs          the code: finds what it needs in the game, answers calls by name
+  mod/manifest.txt    id = <game>-lib, kind = backend, games = <preset id>, entry = <dll>, builds = ...
+  mod/describe.txt    one line per function: name(arguments) -> results : what it does
+  mod/signatures/     <game>-<version>.txt: byte patterns, outside the code
+  mod/*.txt           data the library reads (tables of names, offsets), with its licence
+  dev/                what a mod needs to use it: <game>.rs, tessera_<game>.h
+```
+
+Start from `tessera new <game>-lib --library --game <preset id>`, try it with
+`tessera dev --factice`, then call it from a test mod: `tessera new try-it --lua --uses <game>-lib`.
+
+### What makes a library correct
+
+- **Gated to the builds it knows.** `builds =` in the manifest lists the game versions it was
+  made for: on any other build it is not loaded, instead of reading the wrong memory.
+- **Patterns, not hard-coded addresses.** Code and data are found with byte patterns in
+  `signatures/<game>-<version>.txt` (`name = 48 8B 05 ?? ?? ?? ?? | +3 | rip`, read with
+  `m.signature("name")`), so a game update needs a new file, not a new build. Wildcard (`??`)
+  every byte that is an address or an offset, keep each pattern short (16 to 32 bytes) and
+  unique in the module, and fail with a clear message when one is not found.
+- **Every call checked.** Arguments are read with `a.int(i)`, `a.str(i)`... (a clear error
+  when one is missing or of the wrong type), an unknown function name is an `Err`, nothing
+  panics into the game (`modkit::guard`), and a pointer read from the game is checked before
+  it is followed.
+- **The game's thread rules.** What must run on the game's own thread (natives, script calls,
+  rendering) runs there, from a hook, once per frame; long or blocking work runs on a thread
+  of the library (`m.thread`, `m.every`), never inside a frame.
+- **Undone on unload.** Hooks go through `m.hook_inline`, `m.hook_import`, `m.hook_vtable`
+  and `m.hook_slot`, so they are removed when the library stops; a function a mod handed in
+  is kept with a handle and dropped in `release`.
+- **Described.** Every function is in `describe.txt` with its arguments, results and limits
+  (which thread, blocking or not); the same functions are in `dev/` for Rust and C.
+- **Single-player only.** The preset blocks the game's anti-cheat processes; the library
+  stays off in any mode it knows to be online (as `cs2-lib` without `-insecure`), and changes
+  nothing the game sends to a server.
+- **No game files.** Never ship the game's code, assets or decompiled source. Data known
+  about a build (names, offsets) is fine when it is yours or under a licence that allows it,
+  with that licence beside it (as `gta5-lib` does with OpenV's MIT licence).
+
+### Reverse-engineering toolbox
+
+For finding what a library needs in a single-player game you own. Never use them on an
+online mode or against an anti-cheat.
+
+| What | Tools |
+|---|---|
+| Disassemble and decompile | [Ghidra](https://ghidra-sre.org/) (free), [IDA Free](https://hex-rays.com/ida-free), [Binary Ninja](https://binary.ninja/), [Cutter](https://cutter.re/) (rizin) |
+| Debug the running game | [x64dbg](https://x64dbg.com/), [WinDbg](https://learn.microsoft.com/windows-hardware/drivers/debugger/) |
+| Find values and structures in memory | [Cheat Engine](https://www.cheatengine.org/), [ReClass.NET](https://github.com/ReClassNET/ReClass.NET) |
+| Make byte patterns | the SigMaker plugins for IDA and x64dbg, the makesig scripts for Ghidra |
+| Look inside an exe or a DLL | [PE-bear](https://github.com/hasherezade/pe-bear), [Detect It Easy](https://github.com/horsicq/Detect-It-Easy), [Dependencies](https://github.com/lucasg/Dependencies), `dumpbin /exports` |
+| Watch a process | [System Informer](https://systeminformer.sourceforge.io/), [Process Monitor](https://learn.microsoft.com/sysinternals/downloads/procmon), [API Monitor](http://www.rohitab.com/apimonitor) |
+| Trace calls live | [Frida](https://frida.re/) |
+| .NET and Unity (Mono) | [dnSpyEx](https://github.com/dnSpyEx/dnSpy), [ILSpy](https://github.com/icsharpcode/ILSpy) |
+| Unity (IL2CPP) | [Il2CppDumper](https://github.com/Perfare/Il2CppDumper), [Cpp2IL](https://github.com/SamboyCoding/Cpp2IL) |
+| Unreal Engine | [UE4SS](https://github.com/UE4SS-RE/RE-UE4SS) (live view, header dump), [Dumper-7](https://github.com/Encryqed/Dumper-7) |
+| RAGE (GTA V) | the native database [nativedb.dotindustries.dev](https://nativedb.dotindustries.dev/), the OpenV tables `gta5-lib` reads |
+| Source 2 (CS2) | the public Source SDK headers, the `CreateInterface` exports, the schema system |
+
+A method that works for most games:
+
+1. Read the executable first: exports, imports, strings, and its version (`tessera verify <game>`).
+2. Find the function or table you need in a decompiler, then confirm it in the debugger, in the game.
+3. Make a pattern for it, check it matches once in the module, put it in
+   `signatures/<game>-<version>.txt` and resolve it at start with `m.signature`.
+4. Wrap it in a function of the library, described in `describe.txt`, and call it from a Lua
+   test mod (`tessera dev`) until it holds.
+5. After a game update: start the library, read which signature is missing in the log
+   (`tessera log`), add a signatures file for the new version and the version to `builds`.
+
+### Making it official
+
+A library reaches players only inside an official preset (a `.tesa` signed by Tessera), since
+it is code that runs in the game. Open a pull request with `libs/<game>/` and its preset in
+`presets/src/<preset id>/`; once reviewed, it is signed and published in the catalog by
+`scripts/publish-catalog.ps1` (see [docs/presets.md](docs/presets.md)). Until then it works
+from your own mods folder.
+
 ## Build
 
 ```powershell
