@@ -10,6 +10,10 @@ engine alike, and a game is known to it by a few lines of data, not by code writ
 
 > Tessera is for games you own, in single-player. Issues, presets, mods or support requests
 > for pirated, cracked or leaked builds are closed and removed, here and on the Discord.
+>
+> Tessera is an independent project, not affiliated with or endorsed by Rockstar Games,
+> Take-Two Interactive, Valve or any other game publisher. Game names and trademarks belong to
+> their owners and are used only to say which game a preset or library is for.
 
 ## Why Tessera
 
@@ -284,4 +288,8 @@ Plugins run with the game's rights: install only mods you trust.
 
 ## Licence
 
-MIT or Apache-2.0, at your choice.
+MIT or Apache-2.0, at your choice. Data taken from others keeps its own licence, beside it
+(`libs/gta5/mod/OPENV-LICENSE.txt`).
+
+Not affiliated with Rockstar Games, Take-Two Interactive, Valve or any game publisher; their
+names and trademarks belong to them.
