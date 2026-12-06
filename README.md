@@ -4,6 +4,10 @@ A mod loader for any Windows game: start it, start the game, and it loads its ho
 game, which pauses the game from inside while the mods that are on load, then lets it go on
 (on its own: closing or killing tessera.exe meanwhile never leaves the game frozen).
 
+[Download](https://github.com/tessera-loader/tessera/releases/latest) ·
+[Website and official presets](https://tessera-loader.github.io/tessera/) ·
+[Discord](https://discord.gg/b5K3XgPTrY): help, suggestions, bug reports, mods.
+
 - `tessera.exe`: the command line (wait, pause, load, resume; list and install mods).
 - `tessera_host.dll`: loaded into the game; loads each mod and hands it the API.
 - `crates/sdk` (Rust) and `sdk/tessera.h` (C/C++): what a mod gets.
@@ -145,7 +149,8 @@ A library reaches players only inside an official preset (a `.tesa` signed by Te
 it is code that runs in the game. Open a pull request with `libs/<game>/` and its preset in
 `presets/src/<preset id>/`; once reviewed, it is signed and published in the catalog by
 `scripts/publish-catalog.ps1` (see [docs/presets.md](docs/presets.md)). Until then it works
-from your own mods folder.
+from your own mods folder. Questions while you make one: on the
+[Discord](https://discord.gg/b5K3XgPTrY).
 
 ## Build
 
