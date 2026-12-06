@@ -1,12 +1,41 @@
-# Tessera (working name)
+# Tessera: the universal mod loader for Windows games
 
-A mod loader for any Windows game: start it, start the game, and it loads its host into the
-game, which pauses the game from inside while the mods that are on load, then lets it go on
-(on its own: closing or killing tessera.exe meanwhile never leaves the game frozen).
+**One mod loader for every Windows game.** Not a loader for one game or one engine:
+Tessera loads mods into any 64-bit Windows game, Unity, Unreal, Source 2, RAGE or a home-made
+engine alike, and a game is known to it by a few lines of data, not by code written for it.
 
 [Download](https://github.com/tessera-loader/tessera/releases/latest) ·
 [Website and official presets](https://tessera-loader.github.io/tessera/) ·
 [Discord](https://discord.gg/b5K3XgPTrY): help, suggestions, bug reports, mods.
+
+## Why Tessera
+
+- **Universal.** Any Windows game: a game is a profile (`profiles/*.txt`) or a signed preset
+  (`.tesa`) that says how to start it and what to watch for. No game, no build: `tessera run
+  --exe Game.exe` works with nothing set up.
+- **Every way to load.** Waits for the game and loads at start, pausing it until the mods are
+  in; starts the game paused and loads before its first line of code (as SKSE and Reloaded-II
+  do); loads on the first call of a chosen function (as Unity Doorstop and Ultimate ASI Loader
+  time it); or a `version.dll` proxy in the game's folder, no injection at all (as MelonLoader,
+  BepInEx and UE4SS do).
+- **Any language.** Mods in Rust, C or C++ (DLLs), Lua 5.4, or WebAssembly (from any language
+  that compiles to it). They all call the same game libraries, by the names of their functions.
+- **Game libraries.** What every mod of a game would redo (the game's natives, its frame, its
+  interfaces) is written once, in a library an official preset brings: today `gta5-lib`
+  (GTA V Enhanced) and `cs2-lib` (Counter-Strike 2).
+- **Real dependency handling.** `requires`, `recommends`, `conflicts`, `breaks`, load order,
+  version ranges as in Fabric, game-build gates, bundled mods; cycles and missing mods are
+  reported, never loaded blindly.
+- **Made for making mods.** `tessera new` starts a project, `tessera dev` rebuilds it and
+  replaces it in the running game at each save, `tessera log -f` follows the host's log; byte
+  patterns live in files, so a game update needs a new file, not a new build.
+- **Safe by design.** Single-player only: refuses to load while the game's anti-cheat runs and
+  closes the game if one starts after. Official presets are signed (Ed25519) and checked at
+  every read. Crash reports name the mod suspected. A frozen game is never left behind.
+- **A desktop app.** Pick the game, turn mods on, launch; install official presets from the
+  catalog; the Atelier has Claude write a mod or a library from a description.
+
+## In this repository
 
 - `tessera.exe`: the command line (wait, pause, load, resume; list and install mods).
 - `tessera_host.dll`: loaded into the game; loads each mod and hands it the API.
